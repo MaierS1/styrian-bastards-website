@@ -16,6 +16,7 @@ jobs:
           node --check sponsors.js
           node --check events.js
           node --check media.js
+          node --check js/homepage-redesign-v1.js
           node --check presse.js
           node --check v2-shop-config.js
           node --check v2-public-content-flags.js
@@ -25,6 +26,7 @@ jobs:
           const fs = require('node:fs');
           const assert = require('node:assert/strict');
           const index = fs.readFileSync('index.html', 'utf8');
+          const homepage = fs.readFileSync('js/homepage-redesign-v1.js', 'utf8');
           const media = fs.readFileSync('media.js', 'utf8');
           const sponsors = fs.readFileSync('sponsors.js', 'utf8');
           const events = fs.readFileSync('events.js', 'utf8');
@@ -32,10 +34,17 @@ jobs:
           const detail = fs.readFileSync('presse.html', 'utf8');
           const eventDetail = fs.readFileSync('event.html', 'utf8');
           const flags = fs.readFileSync('v2-public-content-flags.js', 'utf8');
-          assert(index.indexOf('src="/v2-shop-config.js"') < index.indexOf('src="media.js"'), 'Homepage config must precede media');
-          assert(index.indexOf('src="/v2-shop-config.js"') < index.indexOf('src="sponsors.js"'), 'Homepage config must precede sponsors');
-          assert(index.indexOf('src="/v2-public-content-flags.js"') < index.indexOf('src="sponsors.js"'), 'Homepage flags must precede sponsors');
-          assert(detail.indexOf('src="/v2-shop-config.js"') < detail.indexOf('src="/presse.js"'), 'Press config must precede detail');
+          const assertLoadsBefore = (html, dependency, entry, page) => {
+            const dependencyIndex = html.indexOf(dependency);
+            const entryIndex = html.indexOf(entry);
+            assert(dependencyIndex >= 0 && entryIndex > dependencyIndex, page + ': ' + dependency + ' must precede ' + entry);
+          };
+          const config = 'src="/v2-shop-config.js"';
+          assertLoadsBefore(index, config, 'src="/js/homepage-redesign-v1.js', 'Homepage');
+          assertLoadsBefore(detail, config, 'src="/presse.js"', 'Press');
+          assert(homepage.includes('news_public_feed_v2'), 'Homepage must use the public news feed');
+          assert(homepage.includes('get_public_sponsors'), 'Homepage must use the public sponsor RPC');
+          assert(homepage.includes('Promise.allSettled'), 'Homepage sources must fail independently');
           assert(flags.includes('window.STB_V2_PRESS_ENABLED = true'), 'V2 press rollout must be explicitly enabled');
           assert(flags.includes('window.STB_V2_EVENTS_ENABLED = true'), 'V2 events rollout must be explicitly enabled');
           assert(flags.includes('window.STB_V2_SPONSORS_ENABLED = true'), 'V2 sponsors rollout must be explicitly enabled');
@@ -45,9 +54,8 @@ jobs:
           assert(sponsors.includes('window.STB_V2_SPONSORS_ENABLED === true'), 'V2 sponsors must be opt-in');
           assert(sponsors.includes('Promise.allSettled'), 'Sponsors must have independent source fallback');
           assert(sponsors.includes('get_public_sponsors'), 'Sponsors must use public RPC');
-          for (const [page, html, script] of [['index', index, 'media.js'], ['presse', detail, '/presse.js'], ['event', eventDetail, 'events.js']]) {
-            assert(html.includes('src="/v2-public-content-flags.js"'), page + ' must load flags');
-            assert(html.indexOf('src="/v2-public-content-flags.js"') < html.indexOf('src="' + script + '"'), page + ' must load flags first');
+          for (const [page, html, script] of [['presse', detail, '/presse.js'], ['event', eventDetail, 'events.js']]) {
+            assertLoadsBefore(html, 'src="/v2-public-content-flags.js"', 'src="' + script + '"', page);
           }
           assert(media.includes('window.STB_V2_PRESS_ENABLED === true'), 'V2 press must be opt-in');
           assert(press.includes('window.STB_V2_PRESS_ENABLED === true'), 'V2 detail must be opt-in');
