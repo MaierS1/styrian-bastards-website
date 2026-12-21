@@ -234,14 +234,24 @@
                         if (url.protocol === 'https:' && !url.username && !url.password) profile = url.href;
                     } catch { /* A missing or malformed profile is displayed as plain text. */ }
                 }
-                if (!profile) {
+                if (profile) {
+                    const link = document.createElement('a');
+                    link.href = profile;
+                    link.textContent = credit.name;
+                    credits.appendChild(link);
+                } else {
                     credits.appendChild(document.createTextNode(credit.name));
-                    return;
                 }
-                const link = document.createElement('a');
-                link.href = profile;
-                link.textContent = credit.name;
-                credits.appendChild(link);
+                if (typeof credit.picdrop_url === 'string' && /^https:\/\/(www\.)?picdrop\.com\/[A-Za-z0-9][A-Za-z0-9._~%/-]*$/i.test(credit.picdrop_url)) {
+                    const picdrop = document.createElement('a');
+                    picdrop.href = credit.picdrop_url;
+                    picdrop.target = '_blank';
+                    picdrop.rel = 'noopener noreferrer';
+                    picdrop.textContent = 'Picdrop ↗';
+                    credits.appendChild(document.createTextNode(' ('));
+                    credits.appendChild(picdrop);
+                    credits.appendChild(document.createTextNode(')'));
+                }
             });
             detail.appendChild(credits);
         }
@@ -315,11 +325,13 @@
 
     const fetchV2PhotoCredits = async (slug) => {
         try {
-            const response = await fetch(`${V2_URL}/rest/v1/rpc/news_public_photo_credits`, {
+            const options = {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'apikey': window.STB_V2_SHOP_PUBLISHABLE_KEY },
                 body: JSON.stringify({ p_slug: slug })
-            });
+            };
+            let response = await fetch(`${V2_URL}/rest/v1/rpc/news_public_photo_credits_with_picdrop`, options);
+            if (!response.ok) response = await fetch(`${V2_URL}/rest/v1/rpc/news_public_photo_credits`, options);
             if (!response.ok) return [];
             const records = await response.json();
             return Array.isArray(records) ? records.filter(record => record && typeof record.name === 'string' && record.name.trim()) : [];
