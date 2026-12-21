@@ -18,6 +18,7 @@ jobs:
           node --check media.js
           node --check js/homepage-redesign-v1.js
           node --check presse.js
+          node --check js/picdrop-galleries-v1.js
           node --check v2-shop-config.js
           node --check v2-public-content-flags.js
       - name: Verify public integration guardrails
@@ -37,7 +38,9 @@ jobs:
           const assertLoadsBefore = (html, dependency, entry, page) => {
             const dependencyIndex = html.indexOf(dependency);
             const entryIndex = html.indexOf(entry);
-            assert(dependencyIndex >= 0 && entryIndex > dependencyIndex, page + ': ' + dependency + ' must precede ' + entry);
+            const versionedIndex = entry.endsWith('"') ? html.indexOf(entry.slice(0, -1) + '?') : -1;
+            const actualIndex = entryIndex < 0 ? versionedIndex : entryIndex;
+            assert(dependencyIndex >= 0 && actualIndex > dependencyIndex, page + ': ' + dependency + ' must precede ' + entry);
           };
           const config = 'src="/v2-shop-config.js"';
           assertLoadsBefore(index, config, 'src="/js/homepage-redesign-v1.js', 'Homepage');
@@ -66,6 +69,12 @@ jobs:
           assert(media.includes("'&v2preview=1'"), 'Homepage V2 press link must preserve preview');
           assert(press.includes("'&v2preview=1'"), 'Press list V2 link must preserve preview');
           assert(!press.includes('innerHTML = item.content_html'), 'Never inject untrusted press HTML');
+          const gallery = fs.readFileSync('galerie.html', 'utf8');
+          const picdrop = fs.readFileSync('js/picdrop-galleries-v1.js', 'utf8');
+          assertLoadsBefore(index, config, 'src="/js/picdrop-galleries-v1.js"', 'Homepage Picdrop');
+          assertLoadsBefore(gallery, config, 'src="/js/picdrop-galleries-v1.js"', 'Gallery Picdrop');
+          assert(picdrop.includes("published:'eq.true'"), 'Only published galleries should be requested');
+          assert(press.includes('news_public_photo_credits_with_picdrop') && press.includes('/rpc/news_public_photo_credits`'), 'Photo credit RPC must keep a legacy fallback');
           console.log('Public integration guardrails passed');
           NODE
 
