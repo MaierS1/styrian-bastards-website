@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createWebsiteReader, isWebsitePreview } from '../js/virtual-bastard-v2/transport.mjs'
+import { safePublicLink } from '../js/virtual-bastard-v2/widget.mjs'
+import { answerVirtualBastard } from '../js/virtual-bastard-v2/core.mjs'
+const stage=new URL('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/preview/virtual-bastard.html?vbpreview=1')
+const key='sb_publishable_fake_test_key'
+const knowledge=JSON.parse(readFileSync(new URL('../js/virtual-bastard-v2/knowledge/public-legacy.json',import.meta.url)))
+test('preview allowed only on exact staging host with opt-in',()=>{
+  assert.equal(isWebsitePreview(stage),true)
+  for(const u of ['https://styrian-bastards.at/?vbpreview=1','https://www.styrian-bastards.at/?vbpreview=1','https://other.pages.dev/?vbpreview=1','https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev.evil.invalid/?vbpreview=1','https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/','http://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/?vbpreview=1','https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev:1234/?vbpreview=1']){
+    assert.equal(isWebsitePreview(new URL(u)),false,u);assert.throws(()=>createWebsiteReader(new URL(u),key),/disabled/)
+  }
+  for(const k of ['sb_secret_fake','eyJfake',''])assert.throws(()=>createWebsiteReader(stage,k),/disabled/)
+})
+test('anonymous transport sends only fixed public RPC body, no session/cookies or query',async()=>{
+  const calls=[]
+  const reader=createWebsiteReader(stage,key,async(url,params)=>{calls.push({url,params});return{ok:true,json:async()=>[{home_team_name:'Testteam',away_team_name:'Other',scheduled_start_at:'2030-01-01T10:00:00Z',private_note:'SECRET'}]}})
+  const r=await answerVirtualBastard('Spielplan, bitte',reader,knowledge)
+  assert.match(r.message,/Testteam/);assert.doesNotMatch(JSON.stringify(r),/SECRET/)
+  assert.equal(calls.length,1);const {url,params}=calls[0]
+  assert.equal(url,'https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/public_list_upcoming_games')
+  assert.deepEqual(JSON.parse(params.body),{p_team_id:null,p_from:null,p_until:null,p_limit:5})
+  assert.equal(params.credentials,'omit');assert.equal(params.redirect,'error');assert.equal(params.referrerPolicy,'no-referrer')
+  assert.equal(params.headers.Authorization,undefined);assert.equal(params.headers.apikey,key)
+  for(const intent of ['get_my_member_area_summary','register_public_for_event','create_order','PROFILE','__proto__'])await assert.rejects(reader(intent),/Unsupported/)
+  assert.equal(calls.length,1)
+})
+test('public search links, private/mutation denial, no V1 fallback',async()=>{
+  let sends=0;const reader=createWebsiteReader(stage,key,async()=>{sends++;return{ok:false}})
+  for(const q of ['Mein Profil','Bestelle Fanartikel','Passwort ändern','Meine Rechnungen'])assert.match((await answerVirtualBastard(q,reader,knowledge)).source,/privacy-boundary|read-only-boundary/)
+  const search=await answerVirtualBastard('Suche Spielplan',reader,knowledge);assert.equal(search.links[0].href,'https://styrian-bastards.at/atse-kalender.html');assert.equal(sends,0)
+  assert.equal((await answerVirtualBastard('Abo-Karten',reader,knowledge)).links[0].href,'https://styrian-bastards.at/abo.html')
+  assert.equal((await answerVirtualBastard('Events',reader,knowledge)).source,'unavailable');assert.equal(sends,1)
+})
+test('safe links and DOM rendering, no credential/session storage',()=>{
+  for(const h of ['javascript:alert(1)','https://evil.invalid/faq.html','https://styrian-bastards.at.evil.invalid/faq.html','https://styrian-bastards.at/faq.html?x=1','https://styrian-bastards.at/admin','https://user@styrian-bastards.at/faq.html'])assert.equal(safePublicLink(h),null)
+  assert.equal(safePublicLink('https://styrian-bastards.at/index.html#events'),'https://styrian-bastards.at/index.html#events')
+  const src=readFileSync(new URL('../js/virtual-bastard-v2/widget.mjs',import.meta.url),'utf8')
+  assert.doesNotMatch(src,/innerHTML|localStorage|sessionStorage|document\.cookie|ai-chat/);assert.match(src,/textContent/);assert.match(src,/generation\+\+/)
+})

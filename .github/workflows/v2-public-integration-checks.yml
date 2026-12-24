@@ -20,6 +20,8 @@ jobs:
           node --check presse.js
           node --check v2-shop-config.js
           node --check v2-public-content-flags.js
+      - name: Test Virtual Bastard V2 staging preview
+        run: node --test scripts/virtual-bastard-preview.test.mjs
       - name: Verify public integration guardrails
         run: |
           node <<'NODE'
@@ -114,3 +116,4 @@ jobs:
                   print(f'::error::{name}: HTTP {error.code}')
                   raise
           PY
+

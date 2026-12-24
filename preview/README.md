@@ -1,0 +1,8 @@
+# Virtual Bastard 2.0 – isolated homepage preview
+V2 issue: https://github.com/MaierS1/styrian-bastards-manager-v2/issues/102
+
+This branch is **not a production release**. Existing website script delegates to the new module only on the exact HTTPS branch alias `virtual-bastard-v2-preview.styrian-bastards-website.pages.dev` with `vbpreview=1`. No V1 requests/fallback in the V2 preview. The standalone preview page avoids unrelated homepage data sources; existing public site scripts are otherwise unchanged. The V2 branch alias must be available from the existing Cloudflare Pages project. Do not create a hosting project or weaken domain protection if it is unavailable.
+
+The common public code, original pure intent modules and original public FAQ seeds are synced from the V2 foundation branch; the static site does not import from V1 or any paid AI service. Before approving a release compare shared files byte-for-byte with the approved V2 commit. The website preview uses the existing Staging publishable browser key; no service role or user credentials. Fixed public read RPCs only; no chat history/storage, no personal reads, no actions. Known historical FAQ claims are blocked until reviewed.
+
+Test: `node --test scripts/virtual-bastard-preview.test.mjs`. Real browser validation still required. The exact branch alias is a configuration assumption until verified. Production activation and central knowledge publishing require a separate release decision; do not merge this preview to main.
