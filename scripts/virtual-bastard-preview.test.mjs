@@ -38,5 +38,5 @@ test('safe links and DOM rendering, no credential/session storage',()=>{
   for(const h of ['javascript:alert(1)','https://evil.invalid/faq.html','https://styrian-bastards.at.evil.invalid/faq.html','https://styrian-bastards.at/faq.html?x=1','https://styrian-bastards.at/admin','https://user@styrian-bastards.at/faq.html'])assert.equal(safePublicLink(h),null)
   assert.equal(safePublicLink('https://styrian-bastards.at/index.html#events'),'https://styrian-bastards.at/index.html#events')
   const src=readFileSync(new URL('../js/virtual-bastard-v2/widget.mjs',import.meta.url),'utf8')
-  assert.doesNotMatch(src,/innerHTML|localStorage|sessionStorage|document\.cookie|ai-chat/);assert.match(src,/textContent/);assert.match(src,/generation\+\+/)
+  assert.doesNotMatch(src,/innerHTML|localStorage|sessionStorage|document\.cookie|ai-chat/);assert.match(src,/textContent/);assert.match(src,/generation\+\+/);assert.match(src,/#sb-consent-banner/);assert.match(src,/root.hidden=visible/)
 })

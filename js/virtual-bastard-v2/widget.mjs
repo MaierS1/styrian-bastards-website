@@ -53,9 +53,9 @@ export function mountPreview() {
   // Only public static knowledge; never V1 or uncensored fallback. Load once
   // per mounted widget, and send no request text to any remote service.
   const knowledge=fetch(new URL('./knowledge/public-legacy.json',import.meta.url),{credentials:'omit',redirect:'error'}).then(r=>r.ok?r.json():[]).then(v=>Array.isArray(v)?v:[]).catch(()=>[])
-  function open(){panel.hidden=false;toggle.setAttribute('aria-expanded','true');mascot.className='sb-vb-mascot sb-vb-state-speak';title.focus()}
+  function open(){panel.hidden=false;toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','Virtual Bastard schließen');mascot.className='sb-vb-mascot sb-vb-state-speak';title.focus()}
   function clear(){generation++;busy=false;send.disabled=false;input.value='';log.replaceChildren();mascot.className='sb-vb-mascot sb-vb-state-'+(panel.hidden?'idle':'speak')}
-  function hide(){panel.hidden=true;clear();toggle.setAttribute('aria-expanded','false');toggle.focus()}
+  function hide(){panel.hidden=true;clear();toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Virtual Bastard öffnen');toggle.focus()}
   function append(role,message,reply){
     const row=node('article','sb-vb-chat-message sb-vb-chat-message-'+role);row.append(node('span','sb-vb-chat-label',role==='user'?'Du':'Virtual Bastard · '+(labels[reply?.source]??'Antwort')))
     const bubble=node('div','sb-vb-chat-bubble')
@@ -84,8 +84,11 @@ export function mountPreview() {
   // Existing homepage cookie-banner layout behaviour retained without
   // reading cookies or adding a tracking mechanism.
   function offset(){
-    const visible=[...document.querySelectorAll('#cookie-banner,.cookie-banner,.cookie-consent,[data-cookie-banner]')].some(el=>{const style=getComputedStyle(el);const rect=el.getBoundingClientRect();return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>100&&rect.height>20&&rect.bottom>innerHeight-160})
-    root.classList.toggle('sb-vb-cookie-offset',visible)
+    const visible=[...document.querySelectorAll('#sb-consent-banner,#cookie-banner,.cookie-banner,.cookie-consent,[data-cookie-banner]')].some(el=>{const style=getComputedStyle(el);const rect=el.getBoundingClientRect();return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>100&&rect.height>20&&rect.bottom>innerHeight-160})
+    // The site's real cookie choice can cover most of a mobile viewport.
+    // Wait for the visitor's choice, never choose consent for them.
+    if(visible && !panel.hidden){panel.hidden=true;clear();toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Virtual Bastard öffnen')}
+    if(root.hidden!==visible)root.hidden=visible
   }
   offset();window.addEventListener('resize',offset,{passive:true});new MutationObserver(records=>{if(records.some(r=>!root.contains(r.target)))offset()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']})
   return true
