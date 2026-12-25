@@ -8,3 +8,5 @@ The common public code, original pure intent modules and original public FAQ see
 Test: `node --test scripts/virtual-bastard-preview.test.mjs`. Real browser validation still required. The exact branch alias is a configuration assumption until verified. Production activation and central knowledge publishing require a separate release decision; do not merge this preview to main.
 
 Browser verification on the branch alias: actual V2 Staging game list (5 results), truthful empty events, private profile refusal, public search result. On the homepage, mobile cookie banner could cover the chat; widget stays hidden while the existing consent banner is visible and reappears after the visitor makes their own choice. No consent setting is altered by the widget.
+
+The existing member-area page, on the same exact preview origin and opt-in, now replaces its legacy V1 login/content with an explicit navigation link to the existing protected V2 staging branch profile. The public widget and homepage member-area navigation preserve this opt-in. No password, user identifier, JWT or session travels between origins. The normal production member area remains unchanged.

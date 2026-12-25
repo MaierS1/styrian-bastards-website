@@ -1,4 +1,28 @@
 (() => {
+    // Preview only: the existing member area hands authentication over to
+    // the established V2 login and own-profile page. No V1 Auth/RPC calls
+    // and no credentials, identifiers or session tokens cross origins.
+    if (location.protocol === 'https:' && location.hostname === 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev' && location.port === '' && new URLSearchParams(location.search).get('vbpreview') === '1') {
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.querySelector('.member-grid');
+            const hero = document.querySelector('.member-hero');
+            if (grid) grid.remove();
+            if (!hero) return;
+            hero.replaceChildren();
+            const title = document.createElement('h1');
+            title.textContent = 'Mein Profil in V2';
+            const description = document.createElement('p');
+            description.textContent = 'In dieser Staging-Vorschau nutzt du dein bestehendes V2-Konto. Die Homepage zeigt keine persönlichen Daten an und nimmt keine Zugangsdaten entgegen.';
+            const link = document.createElement('a');
+            link.href = 'https://styrian-bastards-manager-v2-mcqv-git-f-3bca9e-maiers1s-projects.vercel.app/mein-profil';
+            link.textContent = 'Zum geschützten V2-Profil';
+            link.className = 'member-button';
+            link.referrerPolicy = 'no-referrer';
+            hero.append(title, description, link);
+        }, { once: true });
+        return;
+    }
+
     const SUPABASE_URL = 'https://ekaxdyysefmypkainhij.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrYXhkeXlzZWZteXBrYWluaGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNjUyNzEsImV4cCI6MjA5Mjk0MTI3MX0.7o4jUIW5gsxvFWiqFHHjoHg87GVm4H_1UW9ftll6VmU';
 
@@ -599,3 +623,4 @@
 
     document.addEventListener('DOMContentLoaded', init);
 })();
+

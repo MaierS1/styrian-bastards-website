@@ -40,3 +40,17 @@ test('safe links and DOM rendering, no credential/session storage',()=>{
   const src=readFileSync(new URL('../js/virtual-bastard-v2/widget.mjs',import.meta.url),'utf8')
   assert.doesNotMatch(src,/innerHTML|localStorage|sessionStorage|document\.cookie|ai-chat/);assert.match(src,/textContent/);assert.match(src,/generation\+\+/);assert.match(src,/#sb-consent-banner/);assert.match(src,/root.hidden=visible/)
 })
+
+test('website member area is a preview-only handoff to existing V2 auth',()=>{
+  const previewProfile='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/mitgliederbereich.html?vbpreview=1'
+  assert.equal(safePublicLink(previewProfile),previewProfile)
+  assert.equal(safePublicLink(previewProfile+'&token=x'),null)
+  const src=readFileSync(new URL('../mitgliederbereich.js',import.meta.url),'utf8')
+  const guard=src.slice(0,src.indexOf('const SUPABASE_URL'))
+  assert.match(guard,/virtual-bastard-v2-preview\.styrian-bastards-website\.pages\.dev/)
+  assert.match(guard,/get\('vbpreview'\) === '1'/)
+  assert.match(guard,/https:\/\/styrian-bastards-manager-v2-mcqv-git-f-3bca9e-maiers1s-projects\.vercel\.app\/mein-profil/)
+  assert.match(guard,/grid\.remove\(\)/)
+  assert.match(guard,/return;/)
+  assert.doesNotMatch(guard,/supabase\.createClient|access_token|localStorage|sessionStorage|innerHTML/)
+})
