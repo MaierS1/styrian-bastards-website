@@ -54,3 +54,25 @@ test('website member area is a preview-only handoff to existing V2 auth',()=>{
   assert.match(guard,/return;/)
   assert.doesNotMatch(guard,/supabase\.createClient|access_token|localStorage|sessionStorage|innerHTML/)
 })
+
+test('central website knowledge uses only one published public RPC, never personal/internal content or query text',async()=>{
+  const {createWebsiteKnowledgeReader}=await import('../js/virtual-bastard-v2/transport.mjs')
+  const {answerPublishedKnowledge}=await import('../js/virtual-bastard-v2/knowledgeRead.mjs')
+  const calls=[]
+  const publicRow={entry_key:'verein',title:'Vereinswissen',answer:'Öffentliche Information',keywords:['verein'],source:'Testquelle',published_at:'2026-12-25T00:00:00Z'}
+  const reader=createWebsiteKnowledgeReader(stage,key,async(url,params)=>{calls.push({url,params});return{ok:true,json:async()=>[
+    publicRow,{...publicRow,entry_key:'internal',audience:'internal',answer:'INTERNAL'},
+    {...publicRow,entry_key:'draft',state:'draft',answer:'DRAFT'},{...publicRow,entry_key:'no-date',published_at:null}
+  ]}})
+  const rows=await reader()
+  assert.equal(rows.length,1)
+  assert.match(answerPublishedKnowledge('Vereinswissen: verein',rows,false).message,/Öffentliche Information/)
+  assert.equal(calls.length,1)
+  assert.equal(calls[0].url,'https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/vb_public_knowledge')
+  assert.equal(calls[0].params.body,'{}')
+  assert.equal(calls[0].params.credentials,'omit')
+  assert.equal(calls[0].params.headers.Authorization,undefined)
+  assert.throws(()=>createWebsiteKnowledgeReader(new URL('https://styrian-bastards.at/?vbpreview=1'),key),/disabled/)
+  const bad=createWebsiteKnowledgeReader(stage,key,async()=>({ok:false}))
+  await assert.rejects(bad(),/unavailable/)
+})

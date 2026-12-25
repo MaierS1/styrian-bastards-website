@@ -1,11 +1,12 @@
+import { answerPublishedKnowledge } from './knowledgeRead.mjs'
 import { answerVirtualBastard } from './core.mjs'
-import { createWebsiteReader, isWebsitePreview } from './transport.mjs'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview } from './transport.mjs'
 import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs'
 
 const TOPICS = ['Spielplan','Events','Shop','Sponsoren','News','Abo-Karten','Mitglied werden','Suche','Mein Profil']
 const PROFILE_PREVIEW='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/mitgliederbereich.html?vbpreview=1'
 const assets='/assets/virtual-bastard/'
-const labels={'v2-public':'Öffentliche V2-Daten','legacy-public-faq':'Bisherige öffentliche FAQ','knowledge-review':'Wissensprüfung ausstehend','read-only-boundary':'Nur Weiterleitung','privacy-boundary':'Datenschutz',navigation:'Navigation',unavailable:'Daten nicht verfügbar','rule-template':'Regelbasierte Antwort',input:'Eingabe'}
+const labels={'v2-public':'Öffentliche V2-Daten','legacy-public-faq':'Bisherige öffentliche FAQ','knowledge-review':'Wissensprüfung ausstehend','read-only-boundary':'Nur Weiterleitung','privacy-boundary':'Datenschutz',navigation:'Navigation',unavailable:'Daten nicht verfügbar','rule-template':'Regelbasierte Antwort',input:'Eingabe','central-knowledge':'Geprüftes öffentliches Vereinswissen'}
 export function safePublicLink(href) {
   try {
     const url=new URL(href)
@@ -25,8 +26,8 @@ function node(tag,cls,text) {
 function button(cls,text) { const el=node('button',cls,text);el.type='button';return el }
 export function mountPreview() {
   if(!isWebsitePreview(window.location)||document.getElementById('sb-vb-assistant'))return false
-  let reader
-  try {reader=createWebsiteReader(window.location,STAGING_PUBLISHABLE_KEY)}catch{return false}
+  let reader,readKnowledge
+  try {reader=createWebsiteReader(window.location,STAGING_PUBLISHABLE_KEY);readKnowledge=createWebsiteKnowledgeReader(window.location,STAGING_PUBLISHABLE_KEY)}catch{return false}
   const root=node('div','sb-vb-widget')
   root.id='sb-vb-assistant'
   const toggle=button('sb-vb-toggle')
@@ -41,7 +42,7 @@ export function mountPreview() {
   const title=node('strong','sb-vb-title','Virtual Bastard 2.0');title.id='sb-vb-title';title.tabIndex=-1
   const close=button('sb-vb-close','×');close.setAttribute('aria-label','Virtual Bastard schließen')
   header.append(title,close)
-  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. Staging-Test – keine persönlichen Daten eingeben. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.')
+  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. Staging-Test – keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.')
   const log=node('div','sb-vb-chat-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.setAttribute('aria-label','Virtual Bastard Chatverlauf')
   const form=node('form','sb-vb-chat-form')
   const input=node('input','sb-vb-chat-input');input.id='sb-vb-chat-input';input.type='text';input.autocomplete='off';input.maxLength=400;input.placeholder='Was möchtest du wissen?'
@@ -75,7 +76,7 @@ export function mountPreview() {
   async function ask(raw){
     const q=String(raw).trim();if(busy||!q||q.length>400||panel.hidden)return
     busy=true;send.disabled=true;const id=++generation;input.value='';append('user',q);mascot.className='sb-vb-mascot sb-vb-state-think'
-    try{const reply=await answerVirtualBastard(q,reader,await knowledge); if(id===generation){
+    try{const reply=/^vereinswissen\s*:/i.test(q)?answerPublishedKnowledge(q,await readKnowledge(),false):await answerVirtualBastard(q,reader,await knowledge); if(id===generation&&reply){
         const safeReply=reply.source==='privacy-boundary'?{...reply,links:[{href:PROFILE_PREVIEW,label:'Geschütztes V2-Profil'}]}:reply
         append('bot',safeReply.message,safeReply)
       }}
