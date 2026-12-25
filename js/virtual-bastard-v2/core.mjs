@@ -24,7 +24,7 @@ const liveIntents = new Set(['EVENTS','SHOP','SPONSORS','MEDIA','GAMES'])
 // The historic FAQ includes contribution amounts and an ambiguous 2023
 // founding date. Preserve every entry for review, but do not assert these
 // potentially time-dependent facts until their authoritative source is verified.
-const reviewRequired = new Set(['vollmitglied','foerdermitglied','mitgliedsbeitraege','vereinsgeschichte','gruendung','probejahr-details','foerdermitglied-details','vollmitglied-details'])
+const reviewRequired = new Set(['vollmitglied','foerdermitglied','mitgliedsbeitraege','vereinsgeschichte','gruendung','probejahr-details','foerdermitglied-details','vollmitglied-details','vereinsfarben','cornhole-turnier','radio-helsinki'])
 const stop = new Set(['aber','bei','bin','das','der','die','dir','du','ein','eine','euch','fuer','fur','habt','ich','ihr','ist','mit','und','war','was','welche','wer','wie','zu','kann','mir','bitte','sag','zeige','den','dem','des','von','gibt','gib'])
 const normalize = value => String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim()
 const bounded = (value, limit) => typeof value === 'string' ? value.trim().slice(0, limit) : ''

@@ -35,6 +35,15 @@ test('public search links, private/mutation denial, no V1 fallback',async()=>{
   assert.equal((await answerVirtualBastard('Abo-Karten',reader,knowledge)).links[0].href,'https://styrian-bastards.at/abo.html')
   assert.equal((await answerVirtualBastard('Events',reader,knowledge)).source,'unavailable');assert.equal(sends,1)
 })
+test('unverified legacy brand and press claims stay under review; event queries remain live only',async()=>{
+ const never=async()=>{throw Error('Unexpected public read')}
+ for(const q of ['Vereinsfarben','Radio Helsinki']){
+  const result=await answerVirtualBastard(q,never,knowledge)
+  assert.equal(result.source,'knowledge-review',q)
+  assert.doesNotMatch(result.message,/Schwarz und Weiss|oeffentlicher Medienbezug/)
+ }
+ assert.equal((await answerVirtualBastard('Cornhole Turnier',async()=>[],knowledge)).source,'v2-public')
+})
 test('safe links and DOM rendering, no credential/session storage',()=>{
   for(const h of ['javascript:alert(1)','https://evil.invalid/faq.html','https://styrian-bastards.at.evil.invalid/faq.html','https://styrian-bastards.at/faq.html?x=1','https://styrian-bastards.at/admin','https://user@styrian-bastards.at/faq.html'])assert.equal(safePublicLink(h),null)
   assert.equal(safePublicLink('https://styrian-bastards.at/index.html#events'),'https://styrian-bastards.at/index.html#events')
