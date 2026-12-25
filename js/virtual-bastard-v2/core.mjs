@@ -66,6 +66,18 @@ export function findPublicKnowledge(query, knowledge) {
 function reply(intent, message, source, links=[linkFor(intent)], suggestions=[]) {
   return { intent, message, source, links, suggestions: (Array.isArray(suggestions)?suggestions:[]).filter(x=>typeof x==='string').slice(0,3).map(x=>x.slice(0,80)) }
 }
+const gameScopeLabels=Object.freeze({'atse-graz':'ATSE Graz','graz99ers':'Graz99ers','huskies':'Graz99ers Huskies','huskies-i':'Huskies I','huskies-ii':'Huskies II','huskies-iii':'Huskies III',all:'alle Teams'})
+function gameSelection(normalized){
+  const team=/\b(alle teams|alle mannschaften|alle spiele|gesamter spielplan|gesamtspielplan)\b/.test(normalized)?'all':
+    /\bhuskies (iii|3)\b/.test(normalized)?'huskies-iii':
+    /\bhuskies (ii|2)\b/.test(normalized)?'huskies-ii':
+    /\bhuskies (i|1)\b/.test(normalized)?'huskies-i':
+    /\bhuskies\b/.test(normalized)?'huskies':
+    /\b(graz ?99ers|99ers|g99)\b/.test(normalized)?'graz99ers':'atse-graz'
+  const home=/\bheimspiel\w*\b/.test(normalized),away=/\bauswartsspiel\w*\b/.test(normalized)
+  return {team,side:home===away?'any':home?'home':'away'}
+}
+const gameSuggestions=['Spielplan Graz99ers','Spielplan Huskies','Spielplan alle Teams']
 function routeOnly(message) {
   return /\b(losch\w*|entfern\w*|uberweis\w*|bezahl\w*|buch\w*|bestell\w*|versend\w*|send\w*|speicher\w*|erstell\w*|trag\w*|ander\w*|stornier\w*|registrier\w*|meld\w* an)\b/.test(message)
 }
@@ -80,7 +92,7 @@ export async function answerVirtualBastard(message, readPublic, knowledge = []) 
   }
   const normalized=normalize(message)
   const detected=detectIntent(message)
-  let intent = /\b(spielplan|eishockey|match|heimspiel\w*|auswartsspiel\w*|spieltermin\w*|spielcenter)\b/.test(normalized) ? 'GAMES'
+  let intent = /\b(spielplan|eishockey|match|heimspiel\w*|auswartsspiel\w*|spieltermin\w*|spielcenter|game center|spiel(?:e|en|t))\b/.test(normalized) ? 'GAMES'
     : /\b(abo|abos|abokarte\w*|saisonkarte\w*)\b/.test(normalized) ? 'ABO' : detected.intent
   if (personal(normalized) || intent==='PROFILE') {
     return reply('PROFILE','Persönliche Daten kann ich in dieser ersten Ausbaustufe nicht abrufen. Bitte nutze den geschützten Mitgliederbereich; ich frage niemals nach Zugangsdaten.','privacy-boundary')
@@ -102,15 +114,20 @@ export async function answerVirtualBastard(message, readPublic, knowledge = []) 
   if (intent==='ABO') return reply(intent,'Informationen und den regulären Ablauf für Abo-Karten findest du auf der Abo-Seite.','navigation')
   if (liveIntents.has(intent)) {
     try {
-      const rows=await readPublic(intent)
-      if(!Array.isArray(rows) || !rows.length) return reply(intent,'Derzeit wurden keine passenden veröffentlichten Einträge gefunden. Bitte prüfe auch die Vereinsseite.','v2-public')
+      const game=intent==='GAMES'?gameSelection(normalized):null
+      const rows=game?await readPublic(intent,game.team,game.side):await readPublic(intent)
+      if(!Array.isArray(rows))throw new Error('Invalid public data')
       if(intent==='GAMES'){
+        const label=gameScopeLabels[game.team]
+        const matchType=game.side==='home'?'Heimspiele':game.side==='away'?'Auswärtsspiele':'Spiele'
+        if(!rows.length)return reply(intent,'Derzeit sind keine kommenden '+matchType+' für '+label+' im öffentlichen V2-Spielplan verfügbar. Nicht veröffentlichte Termine zeige ich nicht an.','v2-public',[linkFor(intent)],gameSuggestions)
         const formatted=rows.slice(0,5).map(x=>{
           const when=new Intl.DateTimeFormat('de-AT',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Vienna'}).format(new Date(x.starts_at))
           return '- '+x.home+' – '+x.away+', '+when+(x.venue?' · '+x.venue:'')
         }).join('\n')
-        return reply(intent,'Die nächsten veröffentlichten Spiele:\n'+formatted,'v2-public')
+        return reply(intent,'Die nächsten veröffentlichten '+matchType+' – '+label+':\n'+formatted,'v2-public',[linkFor(intent)],gameSuggestions)
       }
+      if(!rows.length)return reply(intent,'Derzeit wurden keine passenden veröffentlichten Einträge gefunden. Bitte prüfe auch die Vereinsseite.','v2-public')
       const result=composeResponse({intent:detected,context:{message},toolResult:{tool:'v2-public',success:true,data:rows},personality:Personality})
       // V1 composer counts the bounded sample; do not imply it is the entire shop.
       let answer=result.message

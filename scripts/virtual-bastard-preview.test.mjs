@@ -16,16 +16,17 @@ test('preview allowed only on exact staging host with opt-in',()=>{
 })
 test('anonymous transport sends only fixed public RPC body, no session/cookies or query',async()=>{
   const calls=[]
-  const reader=createWebsiteReader(stage,key,async(url,params)=>{calls.push({url,params});return{ok:true,json:async()=>[{home_team_name:'Testteam',away_team_name:'Other',scheduled_start_at:'2030-01-01T10:00:00Z',private_note:'SECRET'}]}})
+  const team='11111111-1111-1111-1111-111111111111'
+  const reader=createWebsiteReader(stage,key,async(url,params)=>{calls.push({url,params});return{ok:true,json:async()=>url.endsWith('public_list_game_center_teams')?[{team_id:team,slug:'atse-graz',is_tracked:true}]:[{game_id:'22222222-2222-2222-2222-222222222222',home_team_id:team,home_team_name:'Testteam',away_team_name:'Other',scheduled_start_at:'2030-01-01T10:00:00Z',private_note:'SECRET'}]}})
   const r=await answerVirtualBastard('Spielplan, bitte',reader,knowledge)
   assert.match(r.message,/Testteam/);assert.doesNotMatch(JSON.stringify(r),/SECRET/)
-  assert.equal(calls.length,1);const {url,params}=calls[0]
+  assert.equal(calls.length,2);assert.equal(calls[0].url,'https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/public_list_game_center_teams');assert.deepEqual(JSON.parse(calls[0].params.body),{p_tracked_only:true});const {url,params}=calls[1]
   assert.equal(url,'https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/public_list_upcoming_games')
-  assert.deepEqual(JSON.parse(params.body),{p_team_id:null,p_from:null,p_until:null,p_limit:5})
+  assert.deepEqual(JSON.parse(params.body),{p_team_id:team,p_from:null,p_until:null,p_limit:5})
   assert.equal(params.credentials,'omit');assert.equal(params.redirect,'error');assert.equal(params.referrerPolicy,'no-referrer')
   assert.equal(params.headers.Authorization,undefined);assert.equal(params.headers.apikey,key)
   for(const intent of ['get_my_member_area_summary','register_public_for_event','create_order','PROFILE','__proto__'])await assert.rejects(reader(intent),/Unsupported/)
-  assert.equal(calls.length,1)
+  assert.equal(calls.length,2)
 })
 test('public search links, private/mutation denial, no V1 fallback',async()=>{
   let sends=0;const reader=createWebsiteReader(stage,key,async()=>{sends++;return{ok:false}})

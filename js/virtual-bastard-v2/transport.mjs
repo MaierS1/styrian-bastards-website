@@ -11,7 +11,7 @@ export function createWebsiteReader(location, key, fetcher=fetch) {
       typeof key !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) throw new Error('Staging preview disabled')
   return createPublicReader(async (name,args) => {
     // All names and args are selected exclusively by createPublicReader.
-    // No browser cookies/auth token/user text/IDs in the request.
+    // No browser cookies/auth token/user text/personal IDs in the request; game filters use only public team IDs resolved from fixed slugs.
     const controller=new AbortController()
     const timer=setTimeout(()=>controller.abort(),8000)
     try {
