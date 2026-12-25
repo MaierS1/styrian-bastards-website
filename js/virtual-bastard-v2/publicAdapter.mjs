@@ -81,3 +81,9 @@ export function previewEnabled(flag, backendUrl) {
   // A true flag on a Production or Recovery deployment still fails closed.
   return flag === 'true' && backendUrl === 'https://asrkcguvzscgtysnivsq.supabase.co'
 }
+
+// Production is never enabled by the Staging flag. Exact backend plus a separate,
+// explicitly configured production release flag; all recovery/unknown hosts fail closed.
+export function productionEnabled(flag, backendUrl) {
+  return flag === 'true' && backendUrl === 'https://yktioliukcrrccrfwxad.supabase.co'
+}

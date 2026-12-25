@@ -51,3 +51,28 @@ https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual
 https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js
   ! Cache-Control
   Cache-Control: no-store
+
+
+https://styrian-bastards.at/js/virtual-bastard-v2/*
+  ! Cache-Control
+  Cache-Control: no-store
+
+https://styrian-bastards.at/js/virtual-bastard.js
+  ! Cache-Control
+  Cache-Control: no-store
+
+https://styrian-bastards.at/mitgliederbereich.js
+  ! Cache-Control
+  Cache-Control: no-store
+
+https://www.styrian-bastards.at/js/virtual-bastard-v2/*
+  ! Cache-Control
+  Cache-Control: no-store
+
+https://www.styrian-bastards.at/js/virtual-bastard.js
+  ! Cache-Control
+  Cache-Control: no-store
+
+https://www.styrian-bastards.at/mitgliederbereich.js
+  ! Cache-Control
+  Cache-Control: no-store

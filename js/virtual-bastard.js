@@ -1,12 +1,15 @@
 (() => {
   "use strict";
 
-  // Explicit, exact Staging origin and opt-in. The production widget is not
-  // changed by this preview; never fall back to V1 after opting into V2.
-  if (location.protocol === 'https:' && location.hostname === 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev' && location.port === '' && new URLSearchParams(location.search).get('vbpreview') === '1') {
-    import('/js/virtual-bastard-v2/start.mjs?v=vb2-20261225-r2').catch(() => {
+  // Only the exact public website origins or explicitly opted-in Staging preview
+  // activate V2. Never fall back to V1 after selecting V2.
+  const vbParams = new URLSearchParams(location.search)
+  const vbStaging = location.hostname === 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev' && vbParams.get('vbpreview') === '1'
+  const vbProduction = ['styrian-bastards.at','www.styrian-bastards.at'].includes(location.hostname) && !vbParams.has('vbpreview')
+  if (location.protocol === 'https:' && location.port === '' && (vbStaging || vbProduction)) {
+    import('/js/virtual-bastard-v2/start.mjs?v=vb2-20261225-r3').catch(() => {
       const message = document.createElement('p');
-      message.textContent = 'Virtual Bastard 2.0: Staging-Vorschau momentan nicht verfügbar.';
+      message.textContent = 'Virtual Bastard 2.0 ist momentan nicht verfügbar.';
       message.setAttribute('role', 'status');
       document.body.append(message);
     });

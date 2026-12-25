@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createWebsiteReader, isWebsitePreview } from '../js/virtual-bastard-v2/transport.mjs'
+import { createWebsiteReader, isWebsitePreview, isWebsiteProduction } from '../js/virtual-bastard-v2/transport.mjs'
 import { safePublicLink } from '../js/virtual-bastard-v2/widget.mjs'
 import { answerVirtualBastard } from '../js/virtual-bastard-v2/core.mjs'
 const stage=new URL('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/preview/virtual-bastard.html?vbpreview=1')
@@ -51,13 +51,13 @@ test('preview-only cache override and versioned entry graph invalidate the previ
  assert.ok(header.indexOf(marker)>header.indexOf('/js/*'))
  assert.ok(header.includes(marker+'\n  ! Cache-Control\n  Cache-Control: no-store'))
  assert.ok(header.includes('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js\n  ! Cache-Control\n  Cache-Control: no-store'))
- assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb2-20261225-r2/)
- assert.match(read('index.html'),/virtual-bastard\.js\?v=vb2-preview-20261225-r2/)
- assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb2-20261225-r2'\)/)
- assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb2-20261225-r2/)
+ assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb2-20261225-r3/)
+ assert.match(read('index.html'),/virtual-bastard\.js\?v=vb2-release-20261225-r3/)
+ assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb2-20261225-r3'\)/)
+ assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb2-20261225-r3/)
  const widget=read('js/virtual-bastard-v2/widget.mjs')
- assert.match(widget,/core\.mjs\?v=vb2-20261225-r2/)
- assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r2[^\n]*cache:'no-store'/)
+ assert.match(widget,/core\.mjs\?v=vb2-20261225-r3/)
+ assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r3[^\n]*cache:'no-store'/)
 })
 test('safe links and DOM rendering, no credential/session storage',()=>{
   for(const h of ['javascript:alert(1)','https://evil.invalid/faq.html','https://styrian-bastards.at.evil.invalid/faq.html','https://styrian-bastards.at/faq.html?x=1','https://styrian-bastards.at/admin','https://user@styrian-bastards.at/faq.html'])assert.equal(safePublicLink(h),null)
@@ -100,4 +100,25 @@ test('central website knowledge uses only one published public RPC, never person
   assert.throws(()=>createWebsiteKnowledgeReader(new URL('https://styrian-bastards.at/?vbpreview=1'),key),/disabled/)
   const bad=createWebsiteKnowledgeReader(stage,key,async()=>({ok:false}))
   await assert.rejects(bad(),/unavailable/)
+})
+
+test('production public transport uses exact public hosts, separate backend and no preview parameters',async()=>{
+ for(const host of ['styrian-bastards.at','www.styrian-bastards.at']){
+  const loc=new URL('https://'+host+'/')
+  assert.equal(isWebsiteProduction(loc),true)
+  const calls=[]
+  const reader=createWebsiteReader(loc,key,async(url,params)=>{calls.push({url,params});return{ok:true,json:async()=>[]}})
+  await reader('EVENTS')
+  assert.equal(calls[0].url,'https://yktioliukcrrccrfwxad.supabase.co/rest/v1/rpc/get_public_events')
+  assert.equal(calls[0].params.credentials,'omit')
+  assert.equal(calls[0].params.headers.Authorization,undefined)
+  await assert.rejects(reader('PROFILE'),/Unsupported/)
+ }
+ for(const url of ['https://styrian-bastards.at/?vbpreview=1','https://styrian-bastards.at.evil.invalid/','http://styrian-bastards.at/','https://styrian-bastards.at:1234/','https://other.pages.dev/'])assert.equal(isWebsiteProduction(new URL(url)),false)
+ assert.equal(safePublicLink('https://v2.app.styrian-bastards.at/mein-profil'),'https://v2.app.styrian-bastards.at/mein-profil')
+ assert.equal(safePublicLink('https://v2.app.styrian-bastards.at/mein-profil?token=bad'),null)
+ const src=readFileSync(new URL('../mitgliederbereich.js',import.meta.url),'utf8')
+ const production=src.slice(src.indexOf('// Retain every existing'),src.indexOf('const SUPABASE_URL'))
+ assert.match(production,/v2\.app\.styrian-bastards\.at\/mein-profil/)
+ assert.doesNotMatch(production,/grid\.remove|replaceChildren|return;|access_token|localStorage|sessionStorage/)
 })

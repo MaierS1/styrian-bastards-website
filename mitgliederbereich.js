@@ -23,6 +23,23 @@
         return;
     }
 
+    // Retain every existing member-area module and add a separate V2 link.
+    // No password, user ID, token or session is sent between origins.
+    if(location.protocol==='https:' && location.port==='' &&
+       ['styrian-bastards.at','www.styrian-bastards.at'].includes(location.hostname) &&
+       !new URLSearchParams(location.search).has('vbpreview')){
+        document.addEventListener('DOMContentLoaded',()=>{
+            const hero=document.querySelector('.member-hero')
+            if(!hero)return
+            const link=document.createElement('a')
+            link.href='https://v2.app.styrian-bastards.at/mein-profil'
+            link.textContent='Mein Profil im Vereinsmanager V2'
+            link.className='member-button'
+            link.referrerPolicy='no-referrer'
+            hero.append(link)
+        },{once:true})
+    }
+
     const SUPABASE_URL = 'https://ekaxdyysefmypkainhij.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrYXhkeXlzZWZteXBrYWluaGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNjUyNzEsImV4cCI6MjA5Mjk0MTI3MX0.7o4jUIW5gsxvFWiqFHHjoHg87GVm4H_1UW9ftll6VmU';
 

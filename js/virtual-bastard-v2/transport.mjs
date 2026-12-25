@@ -1,14 +1,25 @@
-import { createPublicReader, previewEnabled } from './publicAdapter.mjs?v=vb2-20261225-r2'
+import { createPublicReader, previewEnabled, productionEnabled } from './publicAdapter.mjs?v=vb2-20261225-r3'
 
-const BACKEND = 'https://asrkcguvzscgtysnivsq.supabase.co'
+const STAGING_BACKEND = 'https://asrkcguvzscgtysnivsq.supabase.co'
+const PRODUCTION_BACKEND = 'https://yktioliukcrrccrfwxad.supabase.co'
 const PREVIEW_HOST = 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev'
 export function isWebsitePreview(location) {
   return location?.protocol === 'https:' && location.hostname === PREVIEW_HOST &&
     location.port === '' && new URLSearchParams(location.search).get('vbpreview') === '1'
 }
+export function isWebsiteProduction(location) {
+  return location?.protocol === 'https:' && ['styrian-bastards.at','www.styrian-bastards.at'].includes(location.hostname) &&
+    location.port === '' && !new URLSearchParams(location.search).has('vbpreview')
+}
+function backendFor(location) {
+  if(isWebsitePreview(location)&&previewEnabled('true',STAGING_BACKEND)) return STAGING_BACKEND
+  if(isWebsiteProduction(location)&&productionEnabled('true',PRODUCTION_BACKEND)) return PRODUCTION_BACKEND
+  return null
+}
 export function createWebsiteReader(location, key, fetcher=fetch) {
-  if (!isWebsitePreview(location) || !previewEnabled('true',BACKEND) ||
-      typeof key !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) throw new Error('Staging preview disabled')
+  const BACKEND=backendFor(location)
+  if (!BACKEND ||
+      typeof key !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) throw new Error('Virtual Bastard disabled')
   return createPublicReader(async (name,args) => {
     // All names and args are selected exclusively by createPublicReader.
     // No browser cookies/auth token/user text/personal IDs in the request; game filters use only public team IDs resolved from fixed slugs.
@@ -29,7 +40,8 @@ export function createWebsiteReader(location, key, fetcher=fetch) {
 // Separate fixed public knowledge endpoint. Never fetch the revisions table or
 // internal feed, and never pass search text, identifiers or authentication.
 export function createWebsiteKnowledgeReader(location,key,fetcher=fetch){
-  if(!isWebsitePreview(location)||!previewEnabled('true',BACKEND)||typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))throw new Error('Staging preview disabled')
+  const BACKEND=backendFor(location)
+  if(!BACKEND||typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))throw new Error('Virtual Bastard disabled')
   return async()=>{
     const controller=new AbortController()
     const timer=setTimeout(()=>controller.abort(),8000)

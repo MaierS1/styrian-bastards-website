@@ -1,16 +1,19 @@
-import { answerPublishedKnowledge } from './knowledgeRead.mjs?v=vb2-20261225-r2'
-import { answerVirtualBastard } from './core.mjs?v=vb2-20261225-r2'
-import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview } from './transport.mjs?v=vb2-20261225-r2'
-import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r2'
+import { answerPublishedKnowledge } from './knowledgeRead.mjs?v=vb2-20261225-r3'
+import { answerVirtualBastard } from './core.mjs?v=vb2-20261225-r3'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb2-20261225-r3'
+import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r3'
+
+import { PRODUCTION_PUBLISHABLE_KEY } from './production-config.mjs?v=vb2-20261225-r3'
 
 const TOPICS = ['Spielplan','Events','Shop','Sponsoren','News','Abo-Karten','Mitglied werden','Suche','Mein Profil']
 const PROFILE_PREVIEW='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/mitgliederbereich.html?vbpreview=1'
+const PROFILE_PRODUCTION='https://v2.app.styrian-bastards.at/mein-profil'
 const assets='/assets/virtual-bastard/'
 const labels={'v2-public':'Öffentliche V2-Daten','legacy-public-faq':'Bisherige öffentliche FAQ','knowledge-review':'Wissensprüfung ausstehend','read-only-boundary':'Nur Weiterleitung','privacy-boundary':'Datenschutz',navigation:'Navigation',unavailable:'Daten nicht verfügbar','rule-template':'Regelbasierte Antwort',input:'Eingabe','central-knowledge':'Geprüftes öffentliches Vereinswissen'}
 export function safePublicLink(href) {
   try {
     const url=new URL(href)
-    if(url.href===PROFILE_PREVIEW)return url.href
+    if(url.href===PROFILE_PREVIEW||url.href===PROFILE_PRODUCTION)return url.href
     return url.origin==='https://styrian-bastards.at' && !url.username && !url.password && !url.search && [
       '/index.html#events','/atse-kalender.html','/merch.html','/sponsoren.html','/presse.html','/mitglied-werden.html',
       '/faq.html','/mitgliederbereich.html','/kontakt.html','/abo.html','/datenschutz.html','/impressum.html'
@@ -25,9 +28,12 @@ function node(tag,cls,text) {
 }
 function button(cls,text) { const el=node('button',cls,text);el.type='button';return el }
 export function mountPreview() {
-  if(!isWebsitePreview(window.location)||document.getElementById('sb-vb-assistant'))return false
+  const staging=isWebsitePreview(window.location), production=isWebsiteProduction(window.location)
+  if((!staging&&!production)||document.getElementById('sb-vb-assistant'))return false
+  const key=staging?STAGING_PUBLISHABLE_KEY:PRODUCTION_PUBLISHABLE_KEY
+  const profileLink=staging?PROFILE_PREVIEW:PROFILE_PRODUCTION
   let reader,readKnowledge
-  try {reader=createWebsiteReader(window.location,STAGING_PUBLISHABLE_KEY);readKnowledge=createWebsiteKnowledgeReader(window.location,STAGING_PUBLISHABLE_KEY)}catch{return false}
+  try {reader=createWebsiteReader(window.location,key);readKnowledge=createWebsiteKnowledgeReader(window.location,key)}catch{return false}
   const root=node('div','sb-vb-widget')
   root.id='sb-vb-assistant'
   const toggle=button('sb-vb-toggle')
@@ -42,7 +48,7 @@ export function mountPreview() {
   const title=node('strong','sb-vb-title','Virtual Bastard 2.0');title.id='sb-vb-title';title.tabIndex=-1
   const close=button('sb-vb-close','×');close.setAttribute('aria-label','Virtual Bastard schließen')
   header.append(title,close)
-  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. Staging-Test – keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.')
+  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. '+(staging?'Staging-Test – ':'')+'Bitte keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.')
   const log=node('div','sb-vb-chat-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.setAttribute('aria-label','Virtual Bastard Chatverlauf')
   const form=node('form','sb-vb-chat-form')
   const input=node('input','sb-vb-chat-input');input.id='sb-vb-chat-input';input.type='text';input.autocomplete='off';input.maxLength=400;input.placeholder='Was möchtest du wissen?'
@@ -55,7 +61,7 @@ export function mountPreview() {
   let generation=0,busy=false
   // Only public static knowledge; never V1 or uncensored fallback. Load once
   // per mounted widget, and send no request text to any remote service.
-  const knowledge=fetch(new URL('./knowledge/public-legacy.json?v=vb2-20261225-r2',import.meta.url),{credentials:'omit',redirect:'error',cache:'no-store'}).then(r=>r.ok?r.json():[]).then(v=>Array.isArray(v)?v:[]).catch(()=>[])
+  const knowledge=fetch(new URL('./knowledge/public-legacy.json?v=vb2-20261225-r3',import.meta.url),{credentials:'omit',redirect:'error',cache:'no-store'}).then(r=>r.ok?r.json():[]).then(v=>Array.isArray(v)?v:[]).catch(()=>[])
   function open(){panel.hidden=false;toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','Virtual Bastard schließen');mascot.className='sb-vb-mascot sb-vb-state-speak';title.focus()}
   function clear(){generation++;busy=false;send.disabled=false;input.value='';log.replaceChildren();mascot.className='sb-vb-mascot sb-vb-state-'+(panel.hidden?'idle':'speak')}
   function hide(){panel.hidden=true;clear();toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Virtual Bastard öffnen');toggle.focus()}
@@ -77,10 +83,10 @@ export function mountPreview() {
     const q=String(raw).trim();if(busy||!q||q.length>400||panel.hidden)return
     busy=true;send.disabled=true;const id=++generation;input.value='';append('user',q);mascot.className='sb-vb-mascot sb-vb-state-think'
     try{const reply=/^vereinswissen\s*:/i.test(q)?answerPublishedKnowledge(q,await readKnowledge(),false):await answerVirtualBastard(q,reader,await knowledge); if(id===generation&&reply){
-        const safeReply=reply.source==='privacy-boundary'?{...reply,links:[{href:PROFILE_PREVIEW,label:'Geschütztes V2-Profil'}]}:reply
+        const safeReply=reply.source==='privacy-boundary'?{...reply,links:[{href:profileLink,label:'Geschütztes V2-Profil'}]}:reply
         append('bot',safeReply.message,safeReply)
       }}
-    catch{if(id===generation)append('bot','Die Testdaten sind derzeit nicht verfügbar.',{source:'unavailable'})}
+    catch{if(id===generation)append('bot','Die öffentlichen Vereinsdaten sind derzeit nicht verfügbar.',{source:'unavailable'})}
     finally{if(id===generation){busy=false;send.disabled=false;mascot.className='sb-vb-mascot sb-vb-state-speak';input.focus()}}
   }
   for(const t of TOPICS){const b=button('sb-vb-quick-reply',t);b.addEventListener('click',()=>void ask(t));topics.append(b)}
@@ -97,6 +103,7 @@ export function mountPreview() {
     if(root.hidden!==visible)root.hidden=visible
   }
   function updateMemberLinks(){
+    if(!staging)return // Preserve the established production member area and its existing functions.
     for(const a of document.querySelectorAll('a[href]')){
       if(root.contains(a))continue
       try{const u=new URL(a.href);if(u.origin===location.origin&&['/mitgliederbereich','/mitgliederbereich.html'].includes(u.pathname)&&!u.search&&!u.hash)a.href=PROFILE_PREVIEW}catch{}
