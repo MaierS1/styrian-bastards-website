@@ -1,4 +1,4 @@
-import { createPublicReader, previewEnabled } from './publicAdapter.mjs'
+import { createPublicReader, previewEnabled } from './publicAdapter.mjs?v=vb2-20261225-r2'
 
 const BACKEND = 'https://asrkcguvzscgtysnivsq.supabase.co'
 const PREVIEW_HOST = 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev'

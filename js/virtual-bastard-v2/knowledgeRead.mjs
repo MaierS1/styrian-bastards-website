@@ -1,4 +1,4 @@
-import { findPublicKnowledge } from './core.mjs'
+import { findPublicKnowledge } from './core.mjs?v=vb2-20261225-r2'
 export function answerPublishedKnowledge(message, rows, allowInternal = false) {
   if(typeof message!=='string'||message.length>400)return null
   const match=/^vereinswissen\s*:\s*(.*)$/i.exec(message.trim())

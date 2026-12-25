@@ -4,7 +4,7 @@
   // Explicit, exact Staging origin and opt-in. The production widget is not
   // changed by this preview; never fall back to V1 after opting into V2.
   if (location.protocol === 'https:' && location.hostname === 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev' && location.port === '' && new URLSearchParams(location.search).get('vbpreview') === '1') {
-    import('/js/virtual-bastard-v2/start.mjs').catch(() => {
+    import('/js/virtual-bastard-v2/start.mjs?v=vb2-20261225-r2').catch(() => {
       const message = document.createElement('p');
       message.textContent = 'Virtual Bastard 2.0: Staging-Vorschau momentan nicht verfügbar.';
       message.setAttribute('role', 'status');

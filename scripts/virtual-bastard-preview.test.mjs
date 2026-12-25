@@ -44,6 +44,21 @@ test('unverified legacy brand and press claims stay under review; event queries 
  }
  assert.equal((await answerVirtualBastard('Cornhole Turnier',async()=>[],knowledge)).source,'v2-public')
 })
+test('preview-only cache override and versioned entry graph invalidate the previously immutable module cache',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+ const header=read('_headers')
+ const marker='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard-v2/*'
+ assert.ok(header.indexOf(marker)>header.indexOf('/js/*'))
+ assert.ok(header.includes(marker+'\n  ! Cache-Control\n  Cache-Control: no-store'))
+ assert.ok(header.includes('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js\n  ! Cache-Control\n  Cache-Control: no-store'))
+ assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb2-20261225-r2/)
+ assert.match(read('index.html'),/virtual-bastard\.js\?v=vb2-preview-20261225-r2/)
+ assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb2-20261225-r2'\)/)
+ assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb2-20261225-r2/)
+ const widget=read('js/virtual-bastard-v2/widget.mjs')
+ assert.match(widget,/core\.mjs\?v=vb2-20261225-r2/)
+ assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r2[^\n]*cache:'no-store'/)
+})
 test('safe links and DOM rendering, no credential/session storage',()=>{
   for(const h of ['javascript:alert(1)','https://evil.invalid/faq.html','https://styrian-bastards.at.evil.invalid/faq.html','https://styrian-bastards.at/faq.html?x=1','https://styrian-bastards.at/admin','https://user@styrian-bastards.at/faq.html'])assert.equal(safePublicLink(h),null)
   assert.equal(safePublicLink('https://styrian-bastards.at/index.html#events'),'https://styrian-bastards.at/index.html#events')

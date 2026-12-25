@@ -1,7 +1,7 @@
-import { answerPublishedKnowledge } from './knowledgeRead.mjs'
-import { answerVirtualBastard } from './core.mjs'
-import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview } from './transport.mjs'
-import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs'
+import { answerPublishedKnowledge } from './knowledgeRead.mjs?v=vb2-20261225-r2'
+import { answerVirtualBastard } from './core.mjs?v=vb2-20261225-r2'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview } from './transport.mjs?v=vb2-20261225-r2'
+import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r2'
 
 const TOPICS = ['Spielplan','Events','Shop','Sponsoren','News','Abo-Karten','Mitglied werden','Suche','Mein Profil']
 const PROFILE_PREVIEW='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/mitgliederbereich.html?vbpreview=1'
@@ -55,7 +55,7 @@ export function mountPreview() {
   let generation=0,busy=false
   // Only public static knowledge; never V1 or uncensored fallback. Load once
   // per mounted widget, and send no request text to any remote service.
-  const knowledge=fetch(new URL('./knowledge/public-legacy.json',import.meta.url),{credentials:'omit',redirect:'error'}).then(r=>r.ok?r.json():[]).then(v=>Array.isArray(v)?v:[]).catch(()=>[])
+  const knowledge=fetch(new URL('./knowledge/public-legacy.json?v=vb2-20261225-r2',import.meta.url),{credentials:'omit',redirect:'error',cache:'no-store'}).then(r=>r.ok?r.json():[]).then(v=>Array.isArray(v)?v:[]).catch(()=>[])
   function open(){panel.hidden=false;toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','Virtual Bastard schließen');mascot.className='sb-vb-mascot sb-vb-state-speak';title.focus()}
   function clear(){generation++;busy=false;send.disabled=false;input.value='';log.replaceChildren();mascot.className='sb-vb-mascot sb-vb-state-'+(panel.hidden?'idle':'speak')}
   function hide(){panel.hidden=true;clear();toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Virtual Bastard öffnen');toggle.focus()}
