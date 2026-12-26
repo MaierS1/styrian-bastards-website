@@ -2,9 +2,9 @@ import { createPublicReader, previewEnabled, productionEnabled } from './publicA
 
 const STAGING_BACKEND = 'https://asrkcguvzscgtysnivsq.supabase.co'
 const PRODUCTION_BACKEND = 'https://yktioliukcrrccrfwxad.supabase.co'
-const PREVIEW_HOST = 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev'
+const PREVIEW_HOSTS = ['virtual-bastard-v2-preview.styrian-bastards-website.pages.dev','virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev']
 export function isWebsitePreview(location) {
-  return location?.protocol === 'https:' && location.hostname === PREVIEW_HOST &&
+  return location?.protocol === 'https:' && PREVIEW_HOSTS.includes(location.hostname) &&
     location.port === '' && new URLSearchParams(location.search).get('vbpreview') === '1'
 }
 export function isWebsiteProduction(location) {

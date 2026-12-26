@@ -1,15 +1,16 @@
-import { answerPublishedKnowledge } from './knowledgeRead.mjs?v=vb2-20261225-r3'
-import { answerVirtualBastard } from './core.mjs?v=vb2-20261225-r3'
-import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb2-20261225-r3'
+import { publicGuideQuestion, answerPublicGuide } from './publicGuides.mjs?v=vb3-20261226-r2'
+import { createWebsiteSourceReader, websiteSourceQuestion, answerWebsiteSources, preferCurrentWebsiteAnswer, safeSourceLink } from './sourceIndex.mjs?v=vb3-20261226-r2'
+import { answerExpandedPublicQuestion } from './publicQuestions.mjs?v=vb3-20261226-r2'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb3-20261226-r2'
 import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r3'
 
 import { PRODUCTION_PUBLISHABLE_KEY } from './production-config.mjs?v=vb2-20261225-r3'
 
-const TOPICS = ['Spielplan','Events','Shop','Sponsoren','News','Abo-Karten','Mitglied werden','Suche','Mein Profil']
+const TOPICS = ['Spielplan','Events','Shop','Sponsoren','News','Abo-Karten','Mitglied werden','Suche','Mein Profil','Homepagewissen']
 const PROFILE_PREVIEW='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/mitgliederbereich.html?vbpreview=1'
 const PROFILE_PRODUCTION='https://v2.app.styrian-bastards.at/mein-profil'
 const assets='/assets/virtual-bastard/'
-const labels={'v2-public':'Öffentliche V2-Daten','legacy-public-faq':'Bisherige öffentliche FAQ','knowledge-review':'Wissensprüfung ausstehend','read-only-boundary':'Nur Weiterleitung','privacy-boundary':'Datenschutz',navigation:'Navigation',unavailable:'Daten nicht verfügbar','rule-template':'Regelbasierte Antwort',input:'Eingabe','central-knowledge':'Geprüftes öffentliches Vereinswissen'}
+const labels={'v2-public':'Öffentliche V2-Daten','legacy-public-faq':'Bisherige öffentliche FAQ','knowledge-review':'Wissensprüfung ausstehend','read-only-boundary':'Nur Weiterleitung','privacy-boundary':'Datenschutz',navigation:'Navigation',unavailable:'Daten nicht verfügbar','rule-template':'Regelbasierte Antwort',input:'Eingabe','central-knowledge':'Geprüftes öffentliches Vereinswissen','website-source':'Aktuelle Homepage-Quellen','website-faq':'Veröffentlichte Homepage-Antwort','v3-public-guide':'Öffentlicher Vereinswegweiser'}
 export function safePublicLink(href) {
   try {
     const url=new URL(href)
@@ -32,8 +33,8 @@ export function mountPreview() {
   if((!staging&&!production)||document.getElementById('sb-vb-assistant'))return false
   const key=staging?STAGING_PUBLISHABLE_KEY:PRODUCTION_PUBLISHABLE_KEY
   const profileLink=staging?PROFILE_PREVIEW:PROFILE_PRODUCTION
-  let reader,readKnowledge
-  try {reader=createWebsiteReader(window.location,key);readKnowledge=createWebsiteKnowledgeReader(window.location,key)}catch{return false}
+  let reader,readKnowledge,readSources
+  try {reader=createWebsiteReader(window.location,key);readKnowledge=createWebsiteKnowledgeReader(window.location,key);readSources=createWebsiteSourceReader(window.location.origin,staging)}catch{return false}
   const root=node('div','sb-vb-widget')
   root.id='sb-vb-assistant'
   const toggle=button('sb-vb-toggle')
@@ -45,10 +46,10 @@ export function mountPreview() {
   toggle.append(mascot)
   const panel=node('section','sb-vb-panel');panel.id='sb-vb-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','sb-vb-title')
   const header=node('div','sb-vb-panel-header')
-  const title=node('strong','sb-vb-title','Virtual Bastard 2.0');title.id='sb-vb-title';title.tabIndex=-1
+  const title=node('strong','sb-vb-title','Virtual Bastard 3.0');title.id='sb-vb-title';title.tabIndex=-1
   const close=button('sb-vb-close','×');close.setAttribute('aria-label','Virtual Bastard schließen')
   header.append(title,close)
-  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. '+(staging?'Staging-Test – ':'')+'Bitte keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.')
+  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. '+(staging?'Staging-Test – ':'')+'Bitte keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Mit „Homepagewissen: Stichwort“ suchst du in aktuellen öffentlichen Antworten und Seitenbeschreibungen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.'+' Der Vereinswegweiser führt dich Schritt für Schritt zu den öffentlichen Vereinsinformationen.')
   const log=node('div','sb-vb-chat-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.setAttribute('aria-label','Virtual Bastard Chatverlauf')
   const form=node('form','sb-vb-chat-form')
   const input=node('input','sb-vb-chat-input');input.id='sb-vb-chat-input';input.type='text';input.autocomplete='off';input.maxLength=400;input.placeholder='Was möchtest du wissen?'
@@ -71,7 +72,7 @@ export function mountPreview() {
     for(const line of String(message).split('\n'))bubble.append(node('p','',line))
     if(reply?.links?.length){
       const links=node('div','sb-vb-chat-links')
-      for(const link of reply.links){const href=safePublicLink(link.href);if(!href)continue;const a=node('a','sb-vb-chat-link',link.label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a)}
+      for(const link of reply.links){const href=['website-source','website-faq','v3-public-guide'].includes(reply.source)?safeSourceLink(link.href,window.location.origin,staging):safePublicLink(link.href);if(!href)continue;const a=node('a','sb-vb-chat-link',link.label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a)}
       bubble.append(links)
     }
     if(reply?.suggestions?.length){const list=node('div','sb-vb-quick-replies');for(const suggestion of reply.suggestions){const b=button('sb-vb-quick-reply',suggestion);b.addEventListener('click',()=>void ask(suggestion));list.append(b)}bubble.append(list)}
@@ -82,14 +83,14 @@ export function mountPreview() {
   async function ask(raw){
     const q=String(raw).trim();if(busy||!q||q.length>400||panel.hidden)return
     busy=true;send.disabled=true;const id=++generation;input.value='';append('user',q);mascot.className='sb-vb-mascot sb-vb-state-think'
-    try{const reply=/^vereinswissen\s*:/i.test(q)?answerPublishedKnowledge(q,await readKnowledge(),false):await answerVirtualBastard(q,reader,await knowledge); if(id===generation&&reply){
+    try{const guideQuery=publicGuideQuestion(q),sourceQuery=websiteSourceQuestion(q);const reply=guideQuery!==null?answerPublicGuide(guideQuery,window.location.origin,staging):sourceQuery!==null?answerWebsiteSources(sourceQuery,await readSources(),window.location.origin,staging):await preferCurrentWebsiteAnswer(q,await answerExpandedPublicQuestion(q,reader,readKnowledge,await knowledge),readSources,window.location.origin,staging); if(id===generation&&reply){
         const safeReply=reply.source==='privacy-boundary'?{...reply,links:[{href:profileLink,label:'Geschütztes V2-Profil'}]}:reply
         append('bot',safeReply.message,safeReply)
       }}
     catch{if(id===generation)append('bot','Die öffentlichen Vereinsdaten sind derzeit nicht verfügbar.',{source:'unavailable'})}
     finally{if(id===generation){busy=false;send.disabled=false;mascot.className='sb-vb-mascot sb-vb-state-speak';input.focus()}}
   }
-  for(const t of TOPICS){const b=button('sb-vb-quick-reply',t);b.addEventListener('click',()=>void ask(t));topics.append(b)}
+  for(const t of [...TOPICS,'Vereinswegweiser']){const b=button('sb-vb-quick-reply',t);b.addEventListener('click',()=>void ask(t));topics.append(b)}
   toggle.addEventListener('click',()=>panel.hidden?open():hide());close.addEventListener('click',hide);reset.addEventListener('click',()=>{clear();input.focus()})
   form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value)})
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)hide()})

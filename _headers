@@ -76,3 +76,18 @@ https://www.styrian-bastards.at/js/virtual-bastard.js
 https://www.styrian-bastards.at/mitgliederbereich.js
   ! Cache-Control
   Cache-Control: no-store
+
+https://virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev/js/virtual-bastard-v2/*
+  ! Cache-Control
+  Cache-Control: no-store
+https://virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev/js/virtual-bastard.js
+  ! Cache-Control
+  Cache-Control: no-store
+
+# A strictly public, build-generated metadata index. Cross-origin V2 read
+# without credentials; no other page, endpoint or private content is exposed.
+/vb-knowledge-sources.json
+  ! Cache-Control
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8

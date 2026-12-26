@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "path": "/",
+      "title": "Styrian Bastards",
+      "description": "Styrian Bastards: Fanclub aus Graz fuer Hockey, Gemeinschaft, Events, Sponsoren, Presse und Fanartikel.",
+      "fingerprint": "87ebae8604c2a385c3a097527a37a9b60f6d58d2a995332e7d0e24e7114467be",
+      "lastmod": null
+    },
+    {
+      "path": "/datenschutz.html",
+      "title": "Datenschutzerklärung | Styrian Bastards",
+      "description": "Datenschutzerklaerung der Styrian Bastards mit Informationen zu Website, Kontakt, Formularen und externen Diensten.",
+      "fingerprint": "06adea53bdfab3d2a62f58e4a469ee47c7906f297a15b7811314ef7f88658f34",
+      "lastmod": null
+    },
+    {
+      "path": "/faq.html",
+      "title": "Häufig gestellte Fragen (FAQ) | Styrian Bastards",
+      "description": "Antworten auf haeufige Fragen zu den Styrian Bastards, Mitgliedschaft, Probejahr, Events und Kontakt.",
+      "fingerprint": "ddfc29250332aae61c641d6aafdfe6bb909ea05ebcadafff1878ed7c13dcf486",
+      "lastmod": null,
+      "facts": [
+        {
+          "question": "Was sind die Styrian Bastards?",
+          "answer": "Die Styrian Bastards sind der offizielle Fanclub des ATSE Graz Hockey und unterstützen den Verein bei Spielen, Veranstaltungen und Vereinsaktivitäten."
+        },
+        {
+          "question": "Was kostet die Mitgliedschaft?",
+          "answer": "Probejahr: 40 € im ersten Jahr · Fördermitglied: 40 € pro Jahr · Vollmitglied: 70 € pro Jahr"
+        },
+        {
+          "question": "Was ist das Probejahr?",
+          "answer": "Das Probejahr ermöglicht neuen Mitgliedern, den Verein kennenzulernen. Nach Ablauf entscheidet der Vorstand über die Aufnahme als Vollmitglied."
+        },
+        {
+          "question": "Was ist der Unterschied zwischen Fördermitglied und Vollmitglied?",
+          "answer": "Fördermitglieder unterstützen den Verein finanziell. Vollmitglieder sind aktive Vereinsmitglieder mit allen Rechten und Pflichten laut Statuten."
+        },
+        {
+          "question": "Muss ich Hockey spielen?",
+          "answer": "Nein. Die Mitgliedschaft richtet sich an Fans und Unterstützer des ATSE Graz Hockey."
+        },
+        {
+          "question": "Wie kann ich Mitglied werden?",
+          "answer": "Über das Formular auf der Seite Mitglied werden."
+        },
+        {
+          "question": "Wie läuft die Aufnahme ab?",
+          "answer": "Formular ausfüllen · Antrag absenden · Prüfung durch den Vorstand · Bestätigung der Mitgliedschaft"
+        },
+        {
+          "question": "Kann ich den Verein auch ohne Mitgliedschaft unterstützen?",
+          "answer": "Ja. Als Sponsor, Partner, Unterstützer oder Fördermitglied."
+        },
+        {
+          "question": "Gibt es Veranstaltungen für Mitglieder?",
+          "answer": "Ja. Dazu gehören beispielsweise Treffen, Fanfahrten, Vereinsveranstaltungen und Turniere."
+        }
+      ],
+      "factsRevision": "e6cb3610c2495dbd12c4152508c47e817cce4d76769b9870a94872f39564c2a9"
+    },
+    {
+      "path": "/galerie.html",
+      "title": "Galerie | Styrian Bastards",
+      "description": "Galerie der Styrian Bastards mit Bildern und Momenten aus Fanclub, Events und Vereinsleben.",
+      "fingerprint": "010a360d05d27f3886018d4ea6d2b784351484c18f8186fdf652dbc9af67efc2",
+      "lastmod": null
+    },
+    {
+      "path": "/impressum.html",
+      "title": "Impressum | Styrian Bastards",
+      "description": "Impressum der Styrian Bastards mit Vereinsangaben, Kontakt, Verantwortlichkeit und rechtlichen Informationen.",
+      "fingerprint": "f31e750dfb84bf6563207362e3b3a6fcc1047decb64eb0af1d36877dfcb7907d",
+      "lastmod": null
+    },
+    {
+      "path": "/kontakt.html",
+      "title": "Kontakt | Styrian Bastards",
+      "description": "Kontakt zu den Styrian Bastards fuer Fragen, Mitgliedschaft, Sponsoring, Partnerschaften und Social Media.",
+      "fingerprint": "557ea1361d303a144452287b4cd8037272a621ae72d61cda245096c3bf3847a5",
+      "lastmod": null
+    },
+    {
+      "path": "/merch.html",
+      "title": "Shop & Fanartikel | Styrian Bastards",
+      "description": "Shop und Fanartikel der Styrian Bastards mit oeffentlich verfuegbaren Vereinsprodukten und Bestellanfragen.",
+      "fingerprint": "5649ec452e2ea3bc29e6f1c944891ec18bbd4f5d4dace1415d871de652d16621",
+      "lastmod": null
+    },
+    {
+      "path": "/mitglied-werden.html",
+      "title": "Mitglied werden | Styrian Bastards",
+      "description": "Mitglied bei den Styrian Bastards werden: Informationen zu Mitgliedschaft, Probejahr, Vorteilen und Aufnahme.",
+      "fingerprint": "b79c80b8cad2efed9ac403ba05d21d2e4bd90b5ee3dc58521c8520b5f67a73d1",
+      "lastmod": null
+    },
+    {
+      "path": "/presse.html",
+      "title": "Presse | Styrian Bastards",
+      "description": "Presse, Medienberichte, Podcasts, Interviews und Vereinsnews der Styrian Bastards.",
+      "fingerprint": "3a5dd5b56fe8d63400a58bc09cc2a8aa3298cb12c9ecb80bc582a0b8376900de",
+      "lastmod": null
+    },
+    {
+      "path": "/sponsoren.html",
+      "title": "Sponsoren | Styrian Bastards",
+      "description": "Partner und Sponsoren der Styrian Bastards sowie Informationen zu Sponsoring und Unterstuetzung des Fanclubs.",
+      "fingerprint": "f2699df92cd9dfb1f84b296813e02bc0025dc95a83110fd040b8cf0d6df107cb",
+      "lastmod": null
+    }
+  ]
+}

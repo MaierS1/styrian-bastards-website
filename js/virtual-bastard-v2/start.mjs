@@ -1,3 +1,3 @@
-import { mountPreview } from './widget.mjs?v=vb2-20261225-r3'
+import { mountPreview } from './widget.mjs?v=vb3-20261226-r2'
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountPreview,{once:true})
 else mountPreview()
