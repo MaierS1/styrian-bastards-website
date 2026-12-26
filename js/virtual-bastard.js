@@ -10,7 +10,7 @@
   if ((vbPreviewHost || vbPagesDeployment) && !vbStaging) return // fail closed: immutable/unrecognized previews cannot call V1
   const vbProduction = ['styrian-bastards.at','www.styrian-bastards.at'].includes(location.hostname) && !vbParams.has('vbpreview')
   if (location.protocol === 'https:' && location.port === '' && (vbStaging || vbProduction)) {
-    import('/js/virtual-bastard-v2/start.mjs?v=vb21-20261226-r3').catch(() => {
+    import('/js/virtual-bastard-v2/start.mjs?v=vb21-20261226-r4').catch(() => {
       const message = document.createElement('p');
       message.textContent = 'Virtual Bastard 2.1 ist momentan nicht verfügbar.';
       message.setAttribute('role', 'status');

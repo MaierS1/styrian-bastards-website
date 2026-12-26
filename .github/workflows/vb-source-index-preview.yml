@@ -7,6 +7,8 @@ on:
       - '**.html'
       - sitemap.xml
       - scripts/build-vb-source-index.mjs
+      - scripts/vb-public-faq.mjs
+      - scripts/vb-source-index.test.mjs
       - js/virtual-bastard-v2/sourceIndex.mjs
       - .github/workflows/vb-source-index-preview.yml
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
           fetch-depth: 1
       - name: Validate source generator
         run: node --test scripts/vb-source-index.test.mjs
-      - name: Refresh only the published static metadata artifact
+      - name: Refresh only the published static public source artifact
         run: |
           set -eu
           test "$(git branch --show-current)" = "virtual-bastard-21-22-preview"

@@ -1,5 +1,5 @@
 // Shared by the website and V2. The index contains only intentionally indexed,
-// public website metadata. It is navigation/source evidence, not editorial truth.
+// public website metadata and explicitly public FAQ text. It is source evidence, not editorial truth.
 const PUBLIC_ORIGINS=new Set(['https://styrian-bastards.at','https://www.styrian-bastards.at'])
 const STAGING_ORIGIN='https://virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev'
 const OLD_STAGING_ORIGIN='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev'
@@ -19,7 +19,10 @@ export function sanitizeSourceIndex(payload){
  for(const row of payload.sources){
   if(!row||!isPublicSourcePath(row.path)||seen.has(row.path)||typeof row.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(row.fingerprint)||!textSafe(row.title,160)||!row.title.trim()||!textSafe(row.description,350))continue
   if(row.lastmod!==null&&(typeof row.lastmod!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.lastmod)||!Number.isFinite(Date.parse(row.lastmod))))continue
-  seen.add(row.path);sources.push({path:row.path,title:row.title,description:row.description,fingerprint:row.fingerprint,lastmod:row.lastmod})
+  const facts=Array.isArray(row.facts)&&row.facts.length<=20&&/^[a-f0-9]{64}$/.test(row.factsRevision??'')
+   ?row.facts.filter(f=>f&&textSafe(f.question,180)&&f.question.length>=5&&f.question.endsWith('?')&&textSafe(f.answer,1200)&&f.answer.trim().length>=2&&!/(?:\+43|\b0\d{2,4}[- /])\s*\d{3,}/.test(f.question+' '+f.answer)).map(f=>({question:f.question,answer:f.answer}))
+   :[]
+  seen.add(row.path);sources.push({path:row.path,title:row.title,description:row.description,fingerprint:row.fingerprint,lastmod:row.lastmod,...(facts.length?{facts,factsRevision:row.factsRevision}:{})})
  }
  return sources
 }
@@ -63,7 +66,35 @@ export function websiteSourceQuestion(input){
  if(/^(?:was gibt es neues auf der homepage|was gibt es neues auf der website|welche seiten gibt es auf der homepage|aktuelle homepage seiten|homepagewissen|webseitenwissen)$/.test(n))return ''
  return null
 }
+const allFacts=rows=>(Array.isArray(rows)?rows:[]).flatMap(row=>(row.facts??[]).map(f=>({...f,row})))
+function currentFactReply(matches,origin,staging){
+ const shown=matches.slice(0,3)
+ if(!shown.length)return null
+ const links=[...new Map(shown.map(f=>[f.row.path,{href:sourceLink(origin,staging,f.row.path),label:f.row.title}])).values()].filter(l=>l.href)
+ return {intent:'WEBSITE_SOURCES',source:'website-faq',message:(matches.length>1?'Passende veröffentlichte Antworten (Auswahl):':'Aktuell veröffentlichte Homepage-Antwort:')+'\n'+shown.map(f=>f.question+'\n'+f.answer).join('\n\n')+'\n\nQuelle: öffentliche Homepage. Diese Texte werden beim Homepage-Build automatisch aktualisiert. Sie sind von redaktionell geprüftem Vereinswissen getrennt.',links,suggestions:[]}
+}
+// Explicit source search may match topic words; normal chat only uses exact
+// published questions and never supersedes live, central, private or action replies.
+export function answerExactWebsiteFact(query,rows,origin,staging){
+ if(typeof query!=='string'||query.length>400||!websiteSourceOrigin(origin,staging))return null
+ const q=normalize(query)
+ if(!q||!q.includes(' '))return null
+ return currentFactReply(allFacts(rows).filter(f=>normalize(f.question)===q),origin,staging)
+}
+export async function preferCurrentWebsiteAnswer(query,previous,readSources,origin,staging){
+ if(!previous||!['legacy-public-faq','rule-template','navigation'].includes(previous.source)||typeof query!=='string'||query.length>400||!query.includes('?'))return previous
+ try{return answerExactWebsiteFact(query,await readSources(),origin,staging)??previous}catch{return previous}
+}
 export function answerWebsiteSources(query,rows,origin,staging){
+ const exact=answerExactWebsiteFact(query,rows,origin,staging)
+ if(exact)return exact
+ const factTerms=words(query)
+ if(factTerms.length&&websiteSourceOrigin(origin,staging)){
+  const matches=allFacts(rows).map(f=>({f,score:factTerms.reduce((score,t)=>score+(words(f.question).includes(t)?3:words(f.answer).includes(t)?1:0),0),matched:factTerms.every(t=>words(f.question+' '+f.answer).includes(t))})).filter(x=>x.matched&&x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.f)
+  const result=currentFactReply(matches,origin,staging)
+  if(result)return result
+ }
+
  const terms=words(query)
  const all=Array.isArray(rows)?rows:[], ranked=all.map(row=>{
   const label=words(row.title+' '+row.path), desc=words(row.description)

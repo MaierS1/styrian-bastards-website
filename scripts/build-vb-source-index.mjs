@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync,realpathSync,statSync} from 'node:fs'
 import {resolve,dirname,join,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
+import {collectVisibleFaq} from './vb-public-faq.mjs'
 import {isPublicSourcePath,sanitizeSourceIndex} from '../js/virtual-bastard-v2/sourceIndex.mjs'
 const origins=new Set(['https://styrian-bastards.at','https://www.styrian-bastards.at'])
 const decode=s=>s.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#39|#\d+|#x[0-9a-f]+);/gi,x=>{
@@ -41,7 +42,9 @@ export function collectPublicSourceIndex(root){
   const description=(metas.find(x=>x.name?.toLowerCase()==='description')?.content??'').slice(0,350)
   const lastmod=/<lastmod\s*>(\d{4}-\d{2}-\d{2})(?:T[^<]+)?<\/lastmod>/i.exec(block)?.[1]??null
   const fingerprint=createHash('sha256').update(html).digest('hex')
-  sources.push({path:url.pathname,title,description,fingerprint,lastmod});seen.add(url.pathname)
+  const facts=collectVisibleFaq(html,url.pathname)
+  const factsRevision=facts.length?createHash('sha256').update(JSON.stringify(facts)).digest('hex'):null
+  sources.push({path:url.pathname,title,description,fingerprint,lastmod,...(facts.length?{facts,factsRevision}:{})});seen.add(url.pathname)
  }
  const safe=sanitizeSourceIndex({schema:1,sources})
  return {schema:1,sources:safe.sort((a,b)=>a.path.localeCompare(b.path))}

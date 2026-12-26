@@ -20,7 +20,46 @@
       "title": "Häufig gestellte Fragen (FAQ) | Styrian Bastards",
       "description": "Antworten auf haeufige Fragen zu den Styrian Bastards, Mitgliedschaft, Probejahr, Events und Kontakt.",
       "fingerprint": "ddfc29250332aae61c641d6aafdfe6bb909ea05ebcadafff1878ed7c13dcf486",
-      "lastmod": null
+      "lastmod": null,
+      "facts": [
+        {
+          "question": "Was sind die Styrian Bastards?",
+          "answer": "Die Styrian Bastards sind der offizielle Fanclub des ATSE Graz Hockey und unterstützen den Verein bei Spielen, Veranstaltungen und Vereinsaktivitäten."
+        },
+        {
+          "question": "Was kostet die Mitgliedschaft?",
+          "answer": "Probejahr: 40 € im ersten Jahr · Fördermitglied: 40 € pro Jahr · Vollmitglied: 70 € pro Jahr"
+        },
+        {
+          "question": "Was ist das Probejahr?",
+          "answer": "Das Probejahr ermöglicht neuen Mitgliedern, den Verein kennenzulernen. Nach Ablauf entscheidet der Vorstand über die Aufnahme als Vollmitglied."
+        },
+        {
+          "question": "Was ist der Unterschied zwischen Fördermitglied und Vollmitglied?",
+          "answer": "Fördermitglieder unterstützen den Verein finanziell. Vollmitglieder sind aktive Vereinsmitglieder mit allen Rechten und Pflichten laut Statuten."
+        },
+        {
+          "question": "Muss ich Hockey spielen?",
+          "answer": "Nein. Die Mitgliedschaft richtet sich an Fans und Unterstützer des ATSE Graz Hockey."
+        },
+        {
+          "question": "Wie kann ich Mitglied werden?",
+          "answer": "Über das Formular auf der Seite Mitglied werden."
+        },
+        {
+          "question": "Wie läuft die Aufnahme ab?",
+          "answer": "Formular ausfüllen · Antrag absenden · Prüfung durch den Vorstand · Bestätigung der Mitgliedschaft"
+        },
+        {
+          "question": "Kann ich den Verein auch ohne Mitgliedschaft unterstützen?",
+          "answer": "Ja. Als Sponsor, Partner, Unterstützer oder Fördermitglied."
+        },
+        {
+          "question": "Gibt es Veranstaltungen für Mitglieder?",
+          "answer": "Ja. Dazu gehören beispielsweise Treffen, Fanfahrten, Vereinsveranstaltungen und Turniere."
+        }
+      ],
+      "factsRevision": "e6cb3610c2495dbd12c4152508c47e817cce4d76769b9870a94872f39564c2a9"
     },
     {
       "path": "/galerie.html",

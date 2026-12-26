@@ -65,3 +65,79 @@ test('preview source refresh workflow is branch-restricted; only generated file 
  assert.match(y,/git push origin HEAD:refs\/heads\/virtual-bastard-21-22-preview/)
  assert.doesNotMatch(y,/pull_request_target|secrets\.|git push.*main|--force/)
 })
+
+test('actual FAQ: visible published blocks, list answers, contact details excluded; no script or JSON-LD reproduction',async()=>{
+ const {collectVisibleFaq}=await import('./vb-public-faq.mjs')
+ const html=readFileSync(new URL('../faq.html',import.meta.url),'utf8')
+ const facts=collectVisibleFaq(html,'/faq.html')
+ assert.equal(facts.length,9)
+ assert.match(facts.find(f=>f.question==='Was kostet die Mitgliedschaft?').answer,/Probejahr: 40 € im ersten Jahr · Fördermitglied: 40 € pro Jahr · Vollmitglied: 70 € pro Jahr/)
+ assert.doesNotMatch(JSON.stringify(facts),/@|<script|FAQPage|mail@/)
+ assert.equal(collectVisibleFaq(html,'/private.html').length,0)
+})
+test('new public opt-in question appears; layout-only edit preserves content digest; edit/removal updates or removes answer',()=>{
+ const root=mkdtempSync(join(tmpdir(),'vb-facts-'))
+ try{
+  const path=join(root,'faq.html')
+  writeFileSync(join(root,'sitemap.xml'),'<urlset><url><loc>'+prod+'/faq.html</loc></url><url><loc>'+prod+'/fanreise.html</loc></url></urlset>')
+  const head='<html><head><title>Öffentliche FAQ</title><meta name="robots" content="index,follow"></head><body><main>'
+  const block=(answer)=>'<section class="faq-item"><h2>Wann ist das Fanclubtreffen?</h2><p>'+answer+'</p></section>'
+  writeFileSync(path,head+block('Am Sonntag.')+'</main></body></html>')
+  writeFileSync(join(root,'fanreise.html'),head+'<section data-vb-public-knowledge="faq"><h2>Welche Fanreise gibt es?</h2><p>Eine neue öffentliche Fanreise.</p></section></main></body></html>')
+  const first=collectPublicSourceIndex(root).sources
+  assert.equal(first.find(x=>x.path==='/fanreise.html').facts.length,1)
+  const before=first.find(x=>x.path==='/faq.html')
+  writeFileSync(path,head+'<div class="layout">'+block('Am Sonntag.')+'</div></main></body></html>')
+  const layout=collectPublicSourceIndex(root).sources.find(x=>x.path==='/faq.html')
+  assert.notEqual(layout.fingerprint,before.fingerprint);assert.equal(layout.factsRevision,before.factsRevision)
+  writeFileSync(path,head+block('Am Montag.')+'</main></body></html>')
+  const changed=collectPublicSourceIndex(root).sources.find(x=>x.path==='/faq.html')
+  assert.notEqual(changed.factsRevision,before.factsRevision)
+  assert.equal(changed.facts[0].answer,'Am Montag.')
+  writeFileSync(path,head+'</main></body></html>')
+  assert.equal(collectPublicSourceIndex(root).sources.find(x=>x.path==='/faq.html').facts,undefined)
+ }finally{rmSync(root,{recursive:true,force:true})}
+})
+test('strict extraction: hidden ancestors, templates, scripts, hidden attrs, private contact, other content and malformed markup excluded',async()=>{
+ const {collectVisibleFaq}=await import('./vb-public-faq.mjs')
+ const block=(body='<p>Nur veröffentlichte Antwort.</p>')=>'<section data-vb-public-knowledge="faq"><h2>Wie funktioniert das?</h2>'+body+'</section>'
+ const hidden=[
+  '<div hidden>'+block()+'</div>',
+  '<div aria-hidden="true">'+block()+'</div>',
+  '<div class="visually-hidden">'+block()+'</div>',
+  '<form>'+block()+'</form>',
+  '<template>'+block()+'</template>',
+  '<script>const text='+JSON.stringify(block())+'</script>',
+  '<!--'+block()+'-->',
+  block('<p style="display:none">Geheim</p>'),
+  block('<p>Privat: a@example.org</p>'),
+  block('<p>+43 664 1234567</p>'),
+  block('<p>sb_secret_private</p>'),
+  block('<p>Unvollständig'),
+  block('<p><a href="https://evil.invalid">Unbekannt</a></p>'),
+  '<section><h2>Andere Frage?</h2><p>Nicht markiert</p></section>'
+ ]
+ for(const html of hidden)assert.deepEqual(collectVisibleFaq('<main>'+html+'</main>','/fanreise.html'),[],html.slice(0,70))
+ assert.deepEqual(collectVisibleFaq(block(),'/fanreise.html'),[])
+ assert.equal(collectVisibleFaq('<main>'+block()+'</main>','/fanreise.html').length,1)
+})
+test('public-content search: exact current answer and topical search, no stale or forged content, no change to authoritative live/central/private replies',async()=>{
+ const {answerExactWebsiteFact,preferCurrentWebsiteAnswer}=await import('../js/virtual-bastard-v2/sourceIndex.mjs')
+ const faq={...row('/faq.html','FAQ','Fragen zur Mitgliedschaft'),factsRevision:hash,facts:[{question:'Was kostet die Mitgliedschaft?',answer:'Probejahr: 40 €.'},{question:'Kontakt privat?',answer:'a@example.org'}]}
+ const rows=sanitizeSourceIndex({schema:1,sources:[faq]})
+ assert.equal(rows[0].facts.length,1)
+ const answer=answerWebsiteSources('Mitgliedschaft',rows,stage,true)
+ assert.equal(answer.source,'website-faq');assert.match(answer.message,/Probejahr: 40 €/)
+ assert.equal(safeSourceLink(answer.links[0].href,stage,true),answer.links[0].href)
+ assert.equal(answerExactWebsiteFact('Was kostet die Mitgliedschaft?',rows,stage,true).source,'website-faq')
+ assert.equal(answerExactWebsiteFact('Was kostet meine Mitgliedschaft?',rows,stage,true),null)
+ const old={source:'legacy-public-faq',message:'Bisheriger Text'}
+ const result=await preferCurrentWebsiteAnswer('Was kostet die Mitgliedschaft?',old,async()=>rows,stage,true)
+ assert.equal(result.source,'website-faq')
+ for(const source of ['v2-public','privacy-boundary','read-only-boundary','central-knowledge','role-guidance','own-read','unavailable']){
+  let calls=0;const r={source,message:'Existing'}
+  assert.equal(await preferCurrentWebsiteAnswer('Was kostet die Mitgliedschaft?',r,async()=>{calls++;return rows},stage,true),r);assert.equal(calls,0)
+ }
+ assert.equal(await preferCurrentWebsiteAnswer('Was kostet die Mitgliedschaft?',old,async()=>{throw Error()},stage,true),old)
+ assert.equal(await preferCurrentWebsiteAnswer('Was kostet die Mitgliedschaft?',old,async()=>[],stage,true),old)
+})
