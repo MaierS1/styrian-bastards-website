@@ -1,6 +1,5 @@
-import { answerPublishedKnowledge } from './knowledgeRead.mjs?v=vb2-20261225-r3'
-import { answerVirtualBastard } from './core.mjs?v=vb2-20261225-r3'
-import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb2-20261225-r3'
+import { answerExpandedPublicQuestion } from './publicQuestions.mjs?v=vb21-20261226-r1'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb21-20261226-r1'
 import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r3'
 
 import { PRODUCTION_PUBLISHABLE_KEY } from './production-config.mjs?v=vb2-20261225-r3'
@@ -45,7 +44,7 @@ export function mountPreview() {
   toggle.append(mascot)
   const panel=node('section','sb-vb-panel');panel.id='sb-vb-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','sb-vb-title')
   const header=node('div','sb-vb-panel-header')
-  const title=node('strong','sb-vb-title','Virtual Bastard 2.0');title.id='sb-vb-title';title.tabIndex=-1
+  const title=node('strong','sb-vb-title','Virtual Bastard 2.1');title.id='sb-vb-title';title.tabIndex=-1
   const close=button('sb-vb-close','×');close.setAttribute('aria-label','Virtual Bastard schließen')
   header.append(title,close)
   const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. '+(staging?'Staging-Test – ':'')+'Bitte keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.')
@@ -82,7 +81,7 @@ export function mountPreview() {
   async function ask(raw){
     const q=String(raw).trim();if(busy||!q||q.length>400||panel.hidden)return
     busy=true;send.disabled=true;const id=++generation;input.value='';append('user',q);mascot.className='sb-vb-mascot sb-vb-state-think'
-    try{const reply=/^vereinswissen\s*:/i.test(q)?answerPublishedKnowledge(q,await readKnowledge(),false):await answerVirtualBastard(q,reader,await knowledge); if(id===generation&&reply){
+    try{const reply=await answerExpandedPublicQuestion(q,reader,readKnowledge,await knowledge); if(id===generation&&reply){
         const safeReply=reply.source==='privacy-boundary'?{...reply,links:[{href:profileLink,label:'Geschütztes V2-Profil'}]}:reply
         append('bot',safeReply.message,safeReply)
       }}

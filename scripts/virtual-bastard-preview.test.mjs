@@ -51,12 +51,12 @@ test('preview-only cache override and versioned entry graph invalidate the previ
  assert.ok(header.indexOf(marker)>header.indexOf('/js/*'))
  assert.ok(header.includes(marker+'\n  ! Cache-Control\n  Cache-Control: no-store'))
  assert.ok(header.includes('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js\n  ! Cache-Control\n  Cache-Control: no-store'))
- assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb2-20261225-r3/)
- assert.match(read('index.html'),/virtual-bastard\.js\?v=vb2-release-20261225-r3/)
- assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb2-20261225-r3'\)/)
- assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb2-20261225-r3/)
+ assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb21-20261226-r1/)
+ assert.match(read('index.html'),/virtual-bastard\.js\?v=vb21-release-20261226-r1/)
+ assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb21-20261226-r1'\)/)
+ assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb21-20261226-r1/)
  const widget=read('js/virtual-bastard-v2/widget.mjs')
- assert.match(widget,/core\.mjs\?v=vb2-20261225-r3/)
+ assert.match(widget,/publicQuestions\.mjs\?v=vb21-20261226-r1/)
  assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r3[^\n]*cache:'no-store'/)
 })
 test('safe links and DOM rendering, no credential/session storage',()=>{
@@ -121,4 +121,28 @@ test('production public transport uses exact public hosts, separate backend and 
  const production=src.slice(src.indexOf('// Retain every existing'),src.indexOf('const SUPABASE_URL'))
  assert.match(production,/v2\.app\.styrian-bastards\.at\/mein-profil/)
  assert.doesNotMatch(production,/grid\.remove|replaceChildren|return;|access_token|localStorage|sessionStorage/)
+})
+
+test('expanded public questions: exact aliases, clarification, private route only, unchanged unknown questions',async()=>{
+ const {answerExpandedPublicQuestion}=await import('../js/virtual-bastard-v2/publicQuestions.mjs')
+ let reads=[],knowledgeReads=0
+ const reader=async(intent,team,side)=>{reads.push([intent,team,side]);return []}
+ const readKnowledge=async()=>{knowledgeReads++;return []}
+ const ask=q=>answerExpandedPublicQuestion(q,reader,readKnowledge,knowledge)
+ assert.equal((await ask('Wann spielt der ATSE wieder?')).source,'v2-public');assert.deepEqual(reads,[['GAMES','atse-graz','any']])
+ assert.equal((await ask('Wann spielen die 99ers?')).source,'v2-public');assert.equal(reads[1][1],'graz99ers')
+ for(const q of ['Was habe ich bestellt?','Ist mein Beitrag bezahlt?','Was muss ich heute erledigen?','Meine Aufgaben','Welche Dokumente sind für mich freigegeben?'])assert.equal((await ask(q)).source,'privacy-boundary')
+ assert.equal(reads.length,2);assert.equal(knowledgeReads,0)
+ assert.equal((await ask('Beiträge?')).intent,'CLARIFY');assert.equal(reads.length,2)
+ assert.equal((await ask('Wann wurde der Verein gegründet?')).source,'central-knowledge');assert.equal(knowledgeReads,1)
+ assert.equal((await ask('Storniere meine Bestellung')).source,'privacy-boundary');assert.equal(reads.length,2)
+})
+test('additional exact preview host connects exclusively to Staging, no lookalike or unapproved opt-in',async()=>{
+ const host='virtual-bastard-21-22-preview.styrian-bastards-website.pages.dev'
+ const next=new URL('https://'+host+'/preview/virtual-bastard.html?vbpreview=1')
+ assert.equal(isWebsitePreview(next),true)
+ assert.equal(isWebsiteProduction(next),false)
+ for(const h of ['https://'+host+'/', 'https://'+host+'.evil.invalid/?vbpreview=1','https://'+host+':1234/?vbpreview=1'])assert.equal(isWebsitePreview(new URL(h)),false)
+ const calls=[];await createWebsiteReader(next,key,async(url,params)=>{calls.push(url);return{ok:true,json:async()=>[]}})('EVENTS')
+ assert.deepEqual(calls,['https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/get_public_events'])
 })
