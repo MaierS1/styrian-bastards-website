@@ -1,4 +1,4 @@
-import {sourceLink,websiteSourceOrigin} from './sourceIndex.mjs?v=vb3-20261226-r1'
+import {sourceLink,websiteSourceOrigin} from './sourceIndex.mjs?v=vb3-20261226-r2'
 // Public visitor orientation only: no accounts, submissions, checkout, data
 // reads, personal IDs, system status or administrative workflows.
 const guides=[
@@ -17,7 +17,7 @@ export function publicGuideQuestion(input){
 }
 export function answerPublicGuide(query,origin,staging){
  const base={intent:'PUBLIC_GUIDE',source:'v3-public-guide',links:[],suggestions:[]}
- if(staging!==true||!websiteSourceOrigin(origin,staging))return {...base,message:'Der Vereinswegweiser ist in dieser Umgebung nicht freigegeben.'}
+ if(!websiteSourceOrigin(origin,staging))return {...base,message:'Der Vereinswegweiser ist in dieser Umgebung nicht freigegeben.'}
  if(typeof query!=='string'||query.length>400)return {...base,message:'Bitte wähle einen öffentlichen Wegweiser.'}
  const q=norm(query)
  const match=guides.find(([title])=>norm(title)===q)

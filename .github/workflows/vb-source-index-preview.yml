@@ -1,8 +1,9 @@
-name: Refresh Virtual Bastard public sources in isolated preview
+name: Refresh Virtual Bastard public sources
 on:
   push:
     branches:
       - virtual-bastard-21-22-preview
+      - main
     paths:
       - '**.html'
       - sitemap.xml
@@ -17,26 +18,26 @@ permissions:
   contents: write
 
 concurrency:
-  group: vb-source-index-isolated-preview
+  group: vb-source-index-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   refresh-index:
-    # Never write main or another branch. This workflow is preview-only;
-    # activation of a production build step is a separate release decision.
-    if: github.repository == 'MaierS1/styrian-bastards-website' && github.ref == 'refs/heads/virtual-bastard-21-22-preview'
+    # Only the two explicitly approved branches; derived public JSON only.
+    if: github.repository == 'MaierS1/styrian-bastards-website' && (github.ref == 'refs/heads/virtual-bastard-21-22-preview' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: virtual-bastard-21-22-preview
+          ref: ${{ github.ref_name }}
           fetch-depth: 1
       - name: Validate source generator
         run: node --test scripts/vb-source-index.test.mjs
       - name: Refresh only the published static public source artifact
         run: |
           set -eu
-          test "$(git branch --show-current)" = "virtual-bastard-21-22-preview"
+          case "$GITHUB_REF_NAME" in main|virtual-bastard-21-22-preview) ;; *) exit 1 ;; esac
+          test "$(git branch --show-current)" = "$GITHUB_REF_NAME"
           node scripts/build-vb-source-index.mjs . vb-knowledge-sources.json
           if git diff --quiet -- vb-knowledge-sources.json; then
             echo "Public index is already current"
@@ -45,6 +46,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- vb-knowledge-sources.json
             test "$(git diff --cached --name-only)" = "vb-knowledge-sources.json"
-            git commit -m "Refresh preview public website source index"
-            git push origin HEAD:refs/heads/virtual-bastard-21-22-preview
+            git commit -m "Refresh public website source index"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi

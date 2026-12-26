@@ -1,7 +1,7 @@
-import { publicGuideQuestion, answerPublicGuide } from './publicGuides.mjs?v=vb3-20261226-r1'
-import { createWebsiteSourceReader, websiteSourceQuestion, answerWebsiteSources, preferCurrentWebsiteAnswer, safeSourceLink } from './sourceIndex.mjs?v=vb3-20261226-r1'
-import { answerExpandedPublicQuestion } from './publicQuestions.mjs?v=vb3-20261226-r1'
-import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb3-20261226-r1'
+import { publicGuideQuestion, answerPublicGuide } from './publicGuides.mjs?v=vb3-20261226-r2'
+import { createWebsiteSourceReader, websiteSourceQuestion, answerWebsiteSources, preferCurrentWebsiteAnswer, safeSourceLink } from './sourceIndex.mjs?v=vb3-20261226-r2'
+import { answerExpandedPublicQuestion } from './publicQuestions.mjs?v=vb3-20261226-r2'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb3-20261226-r2'
 import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r3'
 
 import { PRODUCTION_PUBLISHABLE_KEY } from './production-config.mjs?v=vb2-20261225-r3'
@@ -46,10 +46,10 @@ export function mountPreview() {
   toggle.append(mascot)
   const panel=node('section','sb-vb-panel');panel.id='sb-vb-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','sb-vb-title')
   const header=node('div','sb-vb-panel-header')
-  const title=node('strong','sb-vb-title',staging?'Virtual Bastard 3.0':'Virtual Bastard 2.1');title.id='sb-vb-title';title.tabIndex=-1
+  const title=node('strong','sb-vb-title','Virtual Bastard 3.0');title.id='sb-vb-title';title.tabIndex=-1
   const close=button('sb-vb-close','×');close.setAttribute('aria-label','Virtual Bastard schließen')
   header.append(title,close)
-  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. '+(staging?'Staging-Test – ':'')+'Bitte keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Mit „Homepagewissen: Stichwort“ suchst du in aktuellen öffentlichen Antworten und Seitenbeschreibungen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.'+(staging?' Der Vereinswegweiser führt dich Schritt für Schritt zu den öffentlichen Vereinsinformationen.':''))
+  const welcome=node('p','sb-vb-message','Servus! Frag mich nach öffentlich verfügbaren Vereinsinfos. '+(staging?'Staging-Test – ':'')+'Bitte keine persönlichen Daten eingeben. Mit „Vereinswissen: Stichwort“ suchst du ausschließlich in geprüften öffentlichen Einträgen. Mit „Homepagewissen: Stichwort“ suchst du in aktuellen öffentlichen Antworten und Seitenbeschreibungen. Ich löse keine Anmeldungen, Bestellungen oder Änderungen aus.'+' Der Vereinswegweiser führt dich Schritt für Schritt zu den öffentlichen Vereinsinformationen.')
   const log=node('div','sb-vb-chat-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.setAttribute('aria-label','Virtual Bastard Chatverlauf')
   const form=node('form','sb-vb-chat-form')
   const input=node('input','sb-vb-chat-input');input.id='sb-vb-chat-input';input.type='text';input.autocomplete='off';input.maxLength=400;input.placeholder='Was möchtest du wissen?'
@@ -83,14 +83,14 @@ export function mountPreview() {
   async function ask(raw){
     const q=String(raw).trim();if(busy||!q||q.length>400||panel.hidden)return
     busy=true;send.disabled=true;const id=++generation;input.value='';append('user',q);mascot.className='sb-vb-mascot sb-vb-state-think'
-    try{const guideQuery=staging?publicGuideQuestion(q):null,sourceQuery=websiteSourceQuestion(q);const reply=guideQuery!==null?answerPublicGuide(guideQuery,window.location.origin,staging):sourceQuery!==null?answerWebsiteSources(sourceQuery,await readSources(),window.location.origin,staging):await preferCurrentWebsiteAnswer(q,await answerExpandedPublicQuestion(q,reader,readKnowledge,await knowledge),readSources,window.location.origin,staging); if(id===generation&&reply){
+    try{const guideQuery=publicGuideQuestion(q),sourceQuery=websiteSourceQuestion(q);const reply=guideQuery!==null?answerPublicGuide(guideQuery,window.location.origin,staging):sourceQuery!==null?answerWebsiteSources(sourceQuery,await readSources(),window.location.origin,staging):await preferCurrentWebsiteAnswer(q,await answerExpandedPublicQuestion(q,reader,readKnowledge,await knowledge),readSources,window.location.origin,staging); if(id===generation&&reply){
         const safeReply=reply.source==='privacy-boundary'?{...reply,links:[{href:profileLink,label:'Geschütztes V2-Profil'}]}:reply
         append('bot',safeReply.message,safeReply)
       }}
     catch{if(id===generation)append('bot','Die öffentlichen Vereinsdaten sind derzeit nicht verfügbar.',{source:'unavailable'})}
     finally{if(id===generation){busy=false;send.disabled=false;mascot.className='sb-vb-mascot sb-vb-state-speak';input.focus()}}
   }
-  for(const t of [...TOPICS,...(staging?['Vereinswegweiser']:[])]){const b=button('sb-vb-quick-reply',t);b.addEventListener('click',()=>void ask(t));topics.append(b)}
+  for(const t of [...TOPICS,'Vereinswegweiser']){const b=button('sb-vb-quick-reply',t);b.addEventListener('click',()=>void ask(t));topics.append(b)}
   toggle.addEventListener('click',()=>panel.hidden?open():hide());close.addEventListener('click',hide);reset.addEventListener('click',()=>{clear();input.focus()})
   form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value)})
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)hide()})

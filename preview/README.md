@@ -27,3 +27,6 @@ Der Sitemap-Index nimmt beim Build vorhandene, sichtbare FAQ-Abschnitte (`sectio
 
 ### Virtual Bastard 3.0 – öffentlicher Vereinswegweiser
 Nur im vorgesehenen Staging-/Preview-Kontext: „Vereinswegweiser“ bietet fünf fest geprüfte, öffentliche Wege zu Mitgliedschaft, Spiel/Veranstaltungen, Fanartikeln, Sponsoring und Vereinsinformationen. Links bleiben auf dem explizit zulässigen Preview-Ursprung; es werden keine Anmeldungen, Bestellungen oder Nachrichten abgeschickt. Interne V3-Arbeitsabläufe oder Systemstatusdaten sind nicht auf der Homepage verfügbar. Produktion bleibt bis zur gesonderten Freigabe auf 2.1-Codepfad.
+
+### Freigabe 3.0
+Die explizite Freigabe aktiviert den öffentlichen Wegweiser auf beiden exakten Produktionsursprüngen. Der getrennte geschützte Mitgliederbereich bleibt unverändert. Kein interner Systemcheck, keine automatischen Anfragen oder Bestellungen. Der Index-Refresh ist auf main und den benannten Preview-Zweig beschränkt; er erzeugt ausschließlich das öffentliche JSON-Artefakt, ohne Force-Push.

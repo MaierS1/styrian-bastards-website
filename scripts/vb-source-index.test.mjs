@@ -58,11 +58,13 @@ test('existing build calls generator; only public feed CORS',()=>{
  const headers=readFileSync(new URL('_headers',root),'utf8')
  assert.match(headers,/\/vb-knowledge-sources\.json\s+! Cache-Control\s+Cache-Control: no-store\s+Access-Control-Allow-Origin: \*/)
 })
-test('preview source refresh workflow is branch-restricted; only generated file pushed',()=>{
+test('public source refresh workflow is exact-branch restricted; only generated file pushed',()=>{
  const y=readFileSync(new URL('../.github/workflows/vb-source-index-preview.yml',import.meta.url),'utf8')
  assert.match(y,/github\.ref == 'refs\/heads\/virtual-bastard-21-22-preview'/)
  assert.match(y,/git add -- vb-knowledge-sources\.json/)
- assert.match(y,/git push origin HEAD:refs\/heads\/virtual-bastard-21-22-preview/)
+ assert.match(y,/github\.ref == 'refs\/heads\/main'/)
+ assert.match(y,/case "\$GITHUB_REF_NAME" in main\|virtual-bastard-21-22-preview\) ;; \*\) exit 1 ;; esac/)
+ assert.match(y,/git push origin "HEAD:refs\/heads\/\$GITHUB_REF_NAME"/)
  assert.doesNotMatch(y,/pull_request_target|secrets\.|git push.*main|--force/)
 })
 

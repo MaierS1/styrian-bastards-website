@@ -51,12 +51,12 @@ test('preview-only cache override and versioned entry graph invalidate the previ
  assert.ok(header.indexOf(marker)>header.indexOf('/js/*'))
  assert.ok(header.includes(marker+'\n  ! Cache-Control\n  Cache-Control: no-store'))
  assert.ok(header.includes('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js\n  ! Cache-Control\n  Cache-Control: no-store'))
- assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb3-20261226-r1/)
- assert.match(read('index.html'),/virtual-bastard\.js\?v=vb3-preview-20261226-r1/)
- assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb3-20261226-r1'\)/)
- assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb3-20261226-r1/)
+ assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb3-20261226-r2/)
+ assert.match(read('index.html'),/virtual-bastard\.js\?v=vb3-release-20261226-r2/)
+ assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb3-20261226-r2'\)/)
+ assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb3-20261226-r2/)
  const widget=read('js/virtual-bastard-v2/widget.mjs')
- assert.match(widget,/publicQuestions\.mjs\?v=vb3-20261226-r1/)
+ assert.match(widget,/publicQuestions\.mjs\?v=vb3-20261226-r2/)
  assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r3[^\n]*cache:'no-store'/)
 })
 test('safe links and DOM rendering, no credential/session storage',()=>{
@@ -150,7 +150,7 @@ test('additional exact preview host connects exclusively to Staging, no lookalik
  assert.deepEqual(calls,['https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/get_public_events'])
 })
 
-test('V3 public visitor guides: exact topics, safe current preview links, no production or interior access',async()=>{
+test('V3 public visitor guides: exact topics, safe exact preview and production links, no internal access',async()=>{
  const {publicGuideQuestion,answerPublicGuide}=await import('../js/virtual-bastard-v2/publicGuides.mjs')
  const origin='https://virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev'
  assert.equal(publicGuideQuestion('Vereinswegweiser'),'')
@@ -163,10 +163,21 @@ test('V3 public visitor guides: exact topics, safe current preview links, no pro
   assert.equal(reply.source,'v3-public-guide');assert.match(reply.message,/sendet keine Anfrage, Anmeldung oder Bestellung ab/)
   for(const link of reply.links){assert.ok(link.href.startsWith(origin+'/'));assert.ok(link.href.endsWith('?vbpreview=1'));assert.doesNotMatch(link.href,/\/mitgliederbereich|\/admin|\/system|\/backups|\/virtual-bastard\/wissen/)}
  }
- assert.equal(answerPublicGuide('Mitglied werden','https://styrian-bastards.at',false).links.length,0)
+ for(const publicOrigin of ['https://styrian-bastards.at','https://www.styrian-bastards.at']){
+  const productionMenu=answerPublicGuide('',publicOrigin,false)
+  assert.equal(productionMenu.suggestions.length,5)
+  for(const question of productionMenu.suggestions){
+   const reply=answerPublicGuide(publicGuideQuestion(question),publicOrigin,false)
+   assert.ok(reply.links.length>0)
+   for(const link of reply.links){assert.ok(link.href.startsWith(publicOrigin+'/'));assert.doesNotMatch(link.href,/\?|\/mitgliederbereich|\/admin|\/system|\/backups/)}
+  }
+ }
+ assert.equal(answerPublicGuide('Mitglied werden','https://styrian-bastards.at.evil.invalid',false).links.length,0)
+ assert.equal(answerPublicGuide('Mitglied werden','https://styrian-bastards.at',true).links.length,0)
+ assert.equal(answerPublicGuide('Mitglied werden',origin,false).links.length,0)
  assert.equal(answerPublicGuide('Mitglied werden',origin+'.evil.invalid',true).links.length,0)
  assert.equal(answerPublicGuide('https://evil.invalid',origin,true).links.length,0)
  const widget=readFileSync(new URL('../js/virtual-bastard-v2/widget.mjs',import.meta.url),'utf8')
- assert.match(widget,/guideQuery=staging\?publicGuideQuestion\(q\):null/)
- assert.match(widget,/staging\?'Virtual Bastard 3.0':'Virtual Bastard 2.1'/)
+ assert.match(widget,/guideQuery=publicGuideQuestion\(q\)/)
+ assert.match(widget,/node\('strong','sb-vb-title','Virtual Bastard 3.0'\)/)
 })
