@@ -51,12 +51,12 @@ test('preview-only cache override and versioned entry graph invalidate the previ
  assert.ok(header.indexOf(marker)>header.indexOf('/js/*'))
  assert.ok(header.includes(marker+'\n  ! Cache-Control\n  Cache-Control: no-store'))
  assert.ok(header.includes('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js\n  ! Cache-Control\n  Cache-Control: no-store'))
- assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb21-20261226-r4/)
- assert.match(read('index.html'),/virtual-bastard\.js\?v=vb21-release-20261226-r1/)
- assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb21-20261226-r4'\)/)
- assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb21-20261226-r4/)
+ assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb3-20261226-r1/)
+ assert.match(read('index.html'),/virtual-bastard\.js\?v=vb3-preview-20261226-r1/)
+ assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb3-20261226-r1'\)/)
+ assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb3-20261226-r1/)
  const widget=read('js/virtual-bastard-v2/widget.mjs')
- assert.match(widget,/publicQuestions\.mjs\?v=vb21-20261226-r4/)
+ assert.match(widget,/publicQuestions\.mjs\?v=vb3-20261226-r1/)
  assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r3[^\n]*cache:'no-store'/)
 })
 test('safe links and DOM rendering, no credential/session storage',()=>{
@@ -148,4 +148,25 @@ test('additional exact preview host connects exclusively to Staging, no lookalik
  assert.match(loader,/\(vbPreviewHost \|\| vbPagesDeployment\) && !vbStaging\) return/)
  const calls=[];await createWebsiteReader(next,key,async(url,params)=>{calls.push(url);return{ok:true,json:async()=>[]}})('EVENTS')
  assert.deepEqual(calls,['https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/get_public_events'])
+})
+
+test('V3 public visitor guides: exact topics, safe current preview links, no production or interior access',async()=>{
+ const {publicGuideQuestion,answerPublicGuide}=await import('../js/virtual-bastard-v2/publicGuides.mjs')
+ const origin='https://virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev'
+ assert.equal(publicGuideQuestion('Vereinswegweiser'),'')
+ assert.equal(publicGuideQuestion('Vereinswegweiser: Mitglied werden'),'Mitglied werden')
+ for(const q of ['Meine Mitgliedschaft','V3 Systemcheck','V3 Ablauf: Jahresabschluss vorbereiten','Bestelle Fanartikel','Lösche Sicherungen'])assert.equal(publicGuideQuestion(q),null)
+ const menu=answerPublicGuide('',origin,true)
+ assert.equal(menu.suggestions.length,5)
+ for(const question of menu.suggestions){
+  const reply=answerPublicGuide(publicGuideQuestion(question),origin,true)
+  assert.equal(reply.source,'v3-public-guide');assert.match(reply.message,/sendet keine Anfrage, Anmeldung oder Bestellung ab/)
+  for(const link of reply.links){assert.ok(link.href.startsWith(origin+'/'));assert.ok(link.href.endsWith('?vbpreview=1'));assert.doesNotMatch(link.href,/\/mitgliederbereich|\/admin|\/system|\/backups|\/virtual-bastard\/wissen/)}
+ }
+ assert.equal(answerPublicGuide('Mitglied werden','https://styrian-bastards.at',false).links.length,0)
+ assert.equal(answerPublicGuide('Mitglied werden',origin+'.evil.invalid',true).links.length,0)
+ assert.equal(answerPublicGuide('https://evil.invalid',origin,true).links.length,0)
+ const widget=readFileSync(new URL('../js/virtual-bastard-v2/widget.mjs',import.meta.url),'utf8')
+ assert.match(widget,/guideQuery=staging\?publicGuideQuestion\(q\):null/)
+ assert.match(widget,/staging\?'Virtual Bastard 3.0':'Virtual Bastard 2.1'/)
 })
