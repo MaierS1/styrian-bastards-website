@@ -2,7 +2,8 @@
   "scripts": {
     "check:encoding": "node scripts/check-encoding.js",
     "check:hero": "node scripts/check-hero.js",
-    "build": "npm run check:encoding && npm run check:hero && node scripts/build.js",
-    "dev": "node scripts/dev.js"
+    "build": "npm run test:member-profile && npm run check:encoding && npm run check:hero && node scripts/build.js",
+    "dev": "node scripts/dev.js",
+    "test:member-profile": "node --test scripts/central-member-profile.test.js"
   }
 }
