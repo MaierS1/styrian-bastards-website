@@ -12,51 +12,62 @@
 
 <link rel="stylesheet" href="/css/consent-manager.css">
 <link rel="stylesheet" href="/css/extracted/mitgliederbereich.css">
-<link rel="stylesheet" href="/css/central-member-profile.css">
+<link rel="stylesheet" href="/css/member-hub.css?v=20261226-1">
 </head>
 <body>
 <div id="navbar"></div>
 
-<main class="member-page central-member-page">
-    <div class="member-shell">
-        <header class="member-hero">
-            <h1>Mitgliederbereich</h1>
-            <p>Dein persönlicher Bereich bei den Styrian Bastards. Mit deinem bestehenden V2-Konto kannst du deine Vereinsdaten einsehen und deine persönlichen Einstellungen verwalten.</p>
-            <a class="member-button" id="central-profile-link" referrerpolicy="no-referrer" hidden>Mein V2-Profil öffnen</a>
-            <p id="central-profile-status" role="status">Der Zugang wird vorbereitet.</p>
-        </header>
-        <div class="member-grid central-member-grid">
-            <section class="member-card central-member-login" aria-labelledby="central-profile-heading">
-                <h2 id="central-profile-heading">Mein Profil</h2>
-                <p>Die Anmeldung und alle persönlichen Daten bleiben im geschützten Vereinsmanager V2.</p>
-                <p class="central-member-help">Noch nicht aktiviert oder Kennwort vergessen? Die V2-Anmeldung bietet dir die passenden Optionen.</p>
+<main class="member-page member-hub">
+    <div class="member-shell member-hub-shell">
+        <div class="sb-page-hero member-hub-hero">
+            <div class="member-hub-intro">
+                <h1>Mitgliederbereich</h1>
+                <p>Dein Verein. Dein Profil. Alles rund um deine Mitgliedschaft an einem Ort.</p>
+                <a class="member-button member-hub-primary" id="central-profile-link" referrerpolicy="no-referrer" hidden>Mein V2-Profil öffnen <span aria-hidden="true">→</span></a>
+                <p id="central-profile-status" role="status">Der Zugang wird vorbereitet.</p>
                 <noscript><p>Bitte aktiviere JavaScript, um den sicheren Zugang zum Vereinsmanager zu öffnen.</p></noscript>
-            </section>
-            <section class="member-card" aria-labelledby="central-profile-features">
-                <h2 id="central-profile-features">Deine Vereinsdaten</h2>
-                <ul class="central-member-features">
-                    <li>Profilbild, Anzeigename und persönliche Einstellungen</li>
-                    <li>Mitgliedschaft, Kontaktdaten und Mitgliedsbeiträge</li>
-                    <li>Bestellungen und Veranstaltungsanmeldungen</li>
-                    <li>Für dich freigegebene Dokumente und Benachrichtigungen</li>
-                    <li>Änderungsanträge für offizielle Mitgliedsdaten</li>
-                </ul>
-                <p class="central-member-help">Welche Daten du sehen und ändern darfst, richtet sich nach deinen persönlichen Berechtigungen.</p>
-            </section>
-        </div>
-        <section class="central-member-extra" aria-label="Weitere Mitgliederangebote">
-            <a href="/heimspiel-helferplanung.html">Heimspiele &amp; Helferplanung</a>
-            <div id="central-profile-archive" hidden>
-                <a href="/mitgliederbereich-archiv.html">Bisheriger Mitgliederbereich (Übergangszugang)</a>
-                <p>Ältere interne News, Termine und Dokumente bleiben bis zur vollständigen Übernahme über den bisherigen Zugang erreichbar.</p>
             </div>
-        </section>
+        </div>
+
+        <div class="member-hub-content">
+            <section class="member-hub-panel member-hub-quick" aria-labelledby="member-hub-shortcuts">
+                <h2 id="member-hub-shortcuts">Schnellzugriff</h2>
+                <div class="member-hub-shortcut-list">
+                    <a class="member-hub-shortcut member-hub-assistant" id="central-assistant-link" referrerpolicy="no-referrer" hidden>
+                        <div><h3>Virtual Bastard</h3><p>Dein digitaler Vereinsassistent in V2.</p></div><span aria-hidden="true">→</span>
+                    </a>
+                    <a class="member-hub-shortcut" href="/heimspiel-helferplanung.html">
+                        <div><h3>Heimspiele &amp; Helferplanung</h3><p>Informationen zur Unterstützung bei Heimspielen.</p></div><span aria-hidden="true">→</span>
+                    </a>
+                </div>
+                <div class="member-hub-archive" id="central-profile-archive" hidden>
+                    <a href="/mitgliederbereich-archiv.html">Bisheriger Mitgliederbereich <span aria-hidden="true">→</span></a>
+                    <p>Übergangszugang zu älteren internen News, Terminen und Dokumenten.</p>
+                </div>
+            </section>
+            <section class="member-hub-panel member-hub-profile" aria-labelledby="central-profile-features">
+                <h2 id="central-profile-features">Dein persönliches Profil</h2>
+                <p class="member-hub-note">Diese Bereiche findest du nach der Anmeldung in V2.</p>
+                <ul class="member-hub-features">
+                    <li><h3>Mitgliedschaft &amp; Beiträge</h3><p>Mitgliedsstatus, Vereinsdaten und Beitragsübersicht.</p></li>
+                    <li><h3>Veranstaltungen &amp; Bestellungen</h3><p>Eigene Anmeldungen und Bestellungen auf einen Blick.</p></li>
+                    <li><h3>Dokumente &amp; Benachrichtigungen</h3><p>Freigegebene Unterlagen und persönliche Hinweise.</p></li>
+                    <li><h3>Profil &amp; Datenschutz</h3><p>Profilbild, Anzeigename, Einstellungen und Änderungsanträge.</p></li>
+                </ul>
+                <div class="member-hub-help">
+                    <strong>Hilfe beim Zugang</strong>
+                    <p>Dein V2-Konto ist noch nicht aktiviert oder du hast dein Kennwort vergessen? Nutze die Optionen auf der V2-Anmeldeseite.</p>
+                    <p>Persönliche Daten sind nur nach Anmeldung und mit deinen Berechtigungen sichtbar.</p>
+                </div>
+            </section>
+
+        </div>
     </div>
 </main>
 
 <div id="footer"></div>
 <script src="/js/extracted/mitgliederbereich.js"></script>
-<script src="/js/central-member-profile.js?v=20261226-2" defer></script>
+<script src="/js/central-member-profile.js?v=20261226-3" defer></script>
 <script src="/js/consent-manager.js" defer></script>
 </body>
 </html>
