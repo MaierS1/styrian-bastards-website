@@ -2,8 +2,8 @@
 .central-member-grid{grid-template-columns: minmax(0,1.05fr) minmax(0,1fr)}
 .central-member-grid .member-card{padding:clamp(24px,4vw,36px)}
 .central-member-grid p,.central-member-extra p{color:rgba(255,255,255,.78);line-height:1.75;font-family:Arial,sans-serif}
-.central-member-login .member-button{margin:12px 0 16px;text-decoration:none}
-.central-member-login #central-profile-status{margin:18px 0 0;font-weight:600}
+.central-member-page .member-hero .member-button{margin:12px 0 16px;text-decoration:none}
+.central-member-page #central-profile-status{margin:18px 0 0;font-weight:600}
 .central-member-grid .central-member-help,.central-member-extra p{font-size:.92rem;color:rgba(255,255,255,.67)}
 .central-member-features{list-style:none;padding:0;margin:0 0 18px;font-family:Arial,sans-serif;color:rgba(255,255,255,.88)}
 .central-member-features li{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12);line-height:1.45}
@@ -13,3 +13,5 @@
 .central-member-extra p{margin:7px 0 0}
 .central-member-page a:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media(max-width:900px){.central-member-grid{grid-template-columns:1fr}}
+
+.central-member-grid .member-card{align-self:start;margin-top:0}

@@ -21,7 +21,7 @@ test('production uses the fixed V2 profile and shows the transitional archive', 
 });
 test('explicit Cloudflare preview points only to the isolated V2 staging deployment', () => {
     const r=run('central-profile-v2.styrian-bastards-website.pages.dev');
-    assert.equal(r.link.href,'https://styrian-bastards-manager-v2-mcqv-1q68orll2-maiers1s-projects.vercel.app/mein-profil');
+    assert.equal(r.link.href,'https://styrian-bastards-manager-v2-mcqv-git-f-c6a6a0-maiers1s-projects.vercel.app/mein-profil');
     assert.equal(r.link.hidden,false); assert.equal(r.archive.hidden,true);
 });
 test('unapproved hosts and insecure origins fail closed', () => {

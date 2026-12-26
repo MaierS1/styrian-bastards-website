@@ -17,7 +17,7 @@
     }
     // Fixed destinations only; never forward a URL parameter, token, identity or credentials.
     link.href = isProduction ? 'https://v2.app.styrian-bastards.at/mein-profil' :
-        'https://styrian-bastards-manager-v2-mcqv-1q68orll2-maiers1s-projects.vercel.app/mein-profil';
+        'https://styrian-bastards-manager-v2-mcqv-git-f-c6a6a0-maiers1s-projects.vercel.app/mein-profil';
     link.hidden = false;
     status.textContent = isProduction ?
         'Wenn du bereits in V2 angemeldet bist, öffnet sich direkt dein Profil.' :
