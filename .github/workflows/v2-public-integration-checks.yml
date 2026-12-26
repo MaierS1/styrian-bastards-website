@@ -26,6 +26,7 @@ jobs:
         run: |
           npm run build
           node -e 'const i=require("./dist/vb-knowledge-sources.json"); if(i.schema!==1||!i.sources.length)process.exit(1); console.log("Public source index:",i.sources.length)'
+          cmp vb-knowledge-sources.json dist/vb-knowledge-sources.json
       - name: Verify public integration guardrails
         run: |
           node <<'NODE'
