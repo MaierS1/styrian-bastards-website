@@ -51,12 +51,12 @@ test('preview-only cache override and versioned entry graph invalidate the previ
  assert.ok(header.indexOf(marker)>header.indexOf('/js/*'))
  assert.ok(header.includes(marker+'\n  ! Cache-Control\n  Cache-Control: no-store'))
  assert.ok(header.includes('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/js/virtual-bastard.js\n  ! Cache-Control\n  Cache-Control: no-store'))
- assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb21-20261226-r1/)
+ assert.match(read('preview/virtual-bastard.html'),/start\.mjs\?v=vb21-20261226-r2/)
  assert.match(read('index.html'),/virtual-bastard\.js\?v=vb21-release-20261226-r1/)
- assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb21-20261226-r1'\)/)
- assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb21-20261226-r1/)
+ assert.match(read('js/virtual-bastard.js'),/import\('\/js\/virtual-bastard-v2\/start\.mjs\?v=vb21-20261226-r2'\)/)
+ assert.match(read('js/virtual-bastard-v2/start.mjs'),/widget\.mjs\?v=vb21-20261226-r2/)
  const widget=read('js/virtual-bastard-v2/widget.mjs')
- assert.match(widget,/publicQuestions\.mjs\?v=vb21-20261226-r1/)
+ assert.match(widget,/publicQuestions\.mjs\?v=vb21-20261226-r2/)
  assert.match(widget,/public-legacy\.json\?v=vb2-20261225-r3[^\n]*cache:'no-store'/)
 })
 test('safe links and DOM rendering, no credential/session storage',()=>{
@@ -138,11 +138,14 @@ test('expanded public questions: exact aliases, clarification, private route onl
  assert.equal((await ask('Storniere meine Bestellung')).source,'privacy-boundary');assert.equal(reads.length,2)
 })
 test('additional exact preview host connects exclusively to Staging, no lookalike or unapproved opt-in',async()=>{
- const host='virtual-bastard-21-22-preview.styrian-bastards-website.pages.dev'
+ const host='virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev'
  const next=new URL('https://'+host+'/preview/virtual-bastard.html?vbpreview=1')
  assert.equal(isWebsitePreview(next),true)
  assert.equal(isWebsiteProduction(next),false)
  for(const h of ['https://'+host+'/', 'https://'+host+'.evil.invalid/?vbpreview=1','https://'+host+':1234/?vbpreview=1'])assert.equal(isWebsitePreview(new URL(h)),false)
+ for(const h of ['https://virtual-bastard-21-22-preview.styrian-bastards-website.pages.dev/?vbpreview=1','https://d30fa2bc.styrian-bastards-website.pages.dev/?vbpreview=1'])assert.equal(isWebsitePreview(new URL(h)),false)
+ const loader=readFileSync(new URL('../js/virtual-bastard.js',import.meta.url),'utf8')
+ assert.match(loader,/\(vbPreviewHost \|\| vbPagesDeployment\) && !vbStaging\) return/)
  const calls=[];await createWebsiteReader(next,key,async(url,params)=>{calls.push(url);return{ok:true,json:async()=>[]}})('EVENTS')
  assert.deepEqual(calls,['https://asrkcguvzscgtysnivsq.supabase.co/rest/v1/rpc/get_public_events'])
 })

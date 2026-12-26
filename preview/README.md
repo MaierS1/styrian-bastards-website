@@ -13,3 +13,6 @@ The existing member-area page, on the same exact preview origin and opt-in, now 
 
 ### Central knowledge
 The explicit "Vereinswissen: Stichwort" mode only calls the fixed Staging public RPC `vb_public_knowledge` (no authentication, request text, cookies or member identifiers). Only reviewed public published entries are displayed; drafts, archived versions and internal knowledge are never requested. If the published feed is empty or unavailable, this mode does not fall back to the legacy FAQ. Normal public questions still use the existing reviewed-facts guard while the 38 imported drafts await editorial review. No production publication.
+
+### 2.1 / 2.2 branch preview (2026-12-26)
+Cloudflare check run for ed7a832 reports that the branch hostname is truncated to `virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev`. Use that exact alias with `?vbpreview=1`. Unknown immutable Pages preview deployment hosts do not enable the assistant or legacy V1 fallback. Production origins remain separately gated.

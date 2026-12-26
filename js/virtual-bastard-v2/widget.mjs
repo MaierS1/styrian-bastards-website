@@ -1,5 +1,5 @@
-import { answerExpandedPublicQuestion } from './publicQuestions.mjs?v=vb21-20261226-r1'
-import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb21-20261226-r1'
+import { answerExpandedPublicQuestion } from './publicQuestions.mjs?v=vb21-20261226-r2'
+import { createWebsiteReader, createWebsiteKnowledgeReader, isWebsitePreview, isWebsiteProduction } from './transport.mjs?v=vb21-20261226-r2'
 import { STAGING_PUBLISHABLE_KEY } from './staging-config.mjs?v=vb2-20261225-r3'
 
 import { PRODUCTION_PUBLISHABLE_KEY } from './production-config.mjs?v=vb2-20261225-r3'
