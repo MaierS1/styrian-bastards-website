@@ -12,119 +12,51 @@
 
 <link rel="stylesheet" href="/css/consent-manager.css">
 <link rel="stylesheet" href="/css/extracted/mitgliederbereich.css">
+<link rel="stylesheet" href="/css/central-member-profile.css">
 </head>
 <body>
 <div id="navbar"></div>
 
-<main class="member-page">
+<main class="member-page central-member-page">
     <div class="member-shell">
-        <div class="member-hero">
-            <span class="member-kicker">Mitgliederbereich</span>
+        <header class="member-hero">
             <h1>Mitgliederbereich</h1>
-            <p>
-                Phase 1 bereitet den gesch&uuml;tzten Zugang f&uuml;r Mitglieder vor. Nach dem Login siehst du deinen
-                Auth-Status und die Bereiche, die in Phase 2 sicher mit Profildaten, Beitragsstatus und internen
-                Hinweisen verbunden werden.
-            </p>
-        </div>
-
-        <div class="member-grid">
-            <section class="member-card member-auth-card" id="member-auth-panel" aria-labelledby="member-login-heading">
-                <h2 id="member-login-heading">Login</h2>
-                <p class="member-status-pill" id="member-status">Session wird gepr&uuml;ft</p>
-
-                <form class="member-form" id="member-login-form" hidden>
-                    <label for="member-email">E-Mail</label>
-                    <input id="member-email" name="email" type="email" autocomplete="email" required>
-
-                    <label for="member-password">Passwort</label>
-                    <input id="member-password" name="password" type="password" autocomplete="current-password" required>
-
-                    <button class="member-button" type="submit">Einloggen</button>
-                </form>
-
-                <button class="member-button member-button-secondary" id="member-logout-button" type="button" hidden>
-                    Logout
-                </button>
-
-                <p class="member-message" id="member-message" hidden></p>
+            <p>Dein persönlicher Bereich bei den Styrian Bastards. Mit deinem bestehenden V2-Konto kannst du deine Vereinsdaten einsehen und deine persönlichen Einstellungen verwalten.</p>
+        </header>
+        <div class="member-grid central-member-grid">
+            <section class="member-card central-member-login" aria-labelledby="central-profile-heading">
+                <h2 id="central-profile-heading">Mein Profil</h2>
+                <p>Die Anmeldung und alle persönlichen Daten bleiben im geschützten Vereinsmanager V2.</p>
+                <p id="central-profile-status" role="status">Der Zugang wird vorbereitet.</p>
+                <a class="member-button" id="central-profile-link" referrerpolicy="no-referrer" hidden>Mein V2-Profil öffnen</a>
+                <p class="central-member-help">Noch nicht aktiviert oder Kennwort vergessen? Die V2-Anmeldung bietet dir die passenden Optionen.</p>
+                <noscript><p>Bitte aktiviere JavaScript, um den sicheren Zugang zum Vereinsmanager zu öffnen.</p></noscript>
             </section>
-
-            <section class="member-card" id="member-private-area" aria-labelledby="member-area-heading" hidden>
-                <h2 id="member-area-heading">Willkommen</h2>
-
-                <div class="member-private-grid">
-                    <div class="member-info-card is-wide">
-                        <span class="member-label">Eingeloggt als</span>
-                        <strong class="member-value" id="member-display-email">-</strong>
-                    </div>
-
-                    <div class="member-info-card is-wide">
-                        <span class="member-label">User-ID</span>
-                        <span class="member-value" id="member-display-user-id">-</span>
-                    </div>
-
-                    <div class="member-info-card">
-                        <h3>Mein Profil</h3>
-                        <span class="member-label">Name / E-Mail</span>
-                        <span class="member-value" id="member-profile-name">Mitgliedsdaten werden in Phase 2 verbunden.</span>
-                    </div>
-
-                    <div class="member-info-card">
-                        <h3>Mitgliedsstatus</h3>
-                        <span class="member-label">Mitgliedsart</span>
-                        <span class="member-value" id="member-profile-type">Mitgliedsdaten werden in Phase 2 verbunden.</span>
-                        <span class="member-label">Status</span>
-                        <span class="member-value" id="member-profile-status">Mitgliedsdaten werden in Phase 2 verbunden.</span>
-                        <span class="member-label">Eintritt</span>
-                        <span class="member-value" id="member-profile-joined">Mitgliedsdaten werden in Phase 2 verbunden.</span>
-                    </div>
-
-                    <div class="member-info-card">
-                        <h3>Beitragsstatus</h3>
-                        <p class="member-placeholder" id="member-fee-status">
-                            Mitgliedsdaten werden in Phase 2 verbunden.
-                        </p>
-                        <ul class="member-list" id="member-fee-list" hidden></ul>
-                    </div>
-
-                    <div class="member-info-card">
-                        <h3>N&auml;chste Events</h3>
-                        <p class="member-placeholder" id="member-events-status">
-                            Interne Hinweise werden in Phase 2 verbunden.
-                        </p>
-                        <ul class="member-list" id="member-events-list" hidden></ul>
-                    </div>
-
-                    <div class="member-info-card is-wide">
-                        <h3>Dokumente</h3>
-                        <p class="member-placeholder" id="member-documents-status">Dokumente werden geladen...</p>
-                        <div class="member-content-grid" id="member-documents-list" hidden></div>
-                    </div>
-
-                    <div class="member-info-card is-wide">
-                        <h3>Interne News</h3>
-                        <p class="member-placeholder" id="member-news-status">Interne News werden geladen...</p>
-                        <div class="member-content-grid" id="member-news-list" hidden></div>
-                    </div>
-
-                    <div class="member-info-card is-wide">
-                        <h3>Interne Events</h3>
-                        <p class="member-placeholder" id="member-internal-events-status">Interne Events werden geladen...</p>
-                        <div class="member-content-grid" id="member-internal-events-list" hidden></div>
-                    </div>
-                </div>
+            <section class="member-card" aria-labelledby="central-profile-features">
+                <h2 id="central-profile-features">Deine Vereinsdaten</h2>
+                <ul class="central-member-features">
+                    <li>Profilbild, Anzeigename und persönliche Einstellungen</li>
+                    <li>Mitgliedschaft, Kontaktdaten und Mitgliedsbeiträge</li>
+                    <li>Bestellungen und Veranstaltungsanmeldungen</li>
+                    <li>Für dich freigegebene Dokumente und Benachrichtigungen</li>
+                    <li>Änderungsanträge für offizielle Mitgliedsdaten</li>
+                </ul>
+                <p class="central-member-help">Welche Daten du sehen und ändern darfst, richtet sich nach deinen persönlichen Berechtigungen.</p>
             </section>
         </div>
+        <section class="central-member-extra" aria-label="Weitere Mitgliederangebote">
+            <a href="/heimspiel-helferplanung.html">Heimspiele &amp; Helferplanung</a>
+            <div id="central-profile-archive" hidden>
+                <a href="/mitgliederbereich-archiv.html">Bisheriger Mitgliederbereich (Übergangszugang)</a>
+                <p>Ältere interne News, Termine und Dokumente bleiben bis zur vollständigen Übernahme über den bisherigen Zugang erreichbar.</p>
+            </div>
+        </section>
     </div>
 </main>
 
 <div id="footer"></div>
 <script src="/js/extracted/mitgliederbereich.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/mitgliederbereich.js?v=vb2-release-20261225-r3"></script>
+<script src="/js/central-member-profile.js?v=20261226-1" defer></script>
 <script src="/js/consent-manager.js" defer></script>
-
 </body>
 </html>
-

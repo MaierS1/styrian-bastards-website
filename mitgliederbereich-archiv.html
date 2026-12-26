@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Bisheriger Mitgliederbereich | Styrian Bastards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+
+<link rel="stylesheet" href="/css/consent-manager.css">
+<link rel="stylesheet" href="/css/extracted/mitgliederbereich.css">
+<link rel="stylesheet" href="/css/central-member-profile.css">
+</head>
+<body>
+<div id="navbar"></div>
+
+<main class="member-page central-member-page">
+    <div class="member-shell">
+        <div class="member-hero">
+            <h1>Bisheriger Mitgliederbereich</h1>
+            <p>
+                Übergangszugang zum bisherigen Mitgliederbereich. Hier bleiben ältere interne Inhalte erreichbar. Für dein aktuelles Profil und deine persönlichen Daten nutze bitte den Vereinsmanager V2.
+            </p>
+            <a class="member-button" href="/mitgliederbereich.html">Zum zentralen Mitgliederbereich</a>
+        </div>
+
+        <div class="member-grid">
+            <section class="member-card member-auth-card" id="member-auth-panel" aria-labelledby="member-login-heading">
+                <h2 id="member-login-heading">Login</h2>
+                <p class="member-status-pill" id="member-status">Session wird gepr&uuml;ft</p>
+
+                <form class="member-form" id="member-login-form" hidden>
+                    <label for="member-email">E-Mail</label>
+                    <input id="member-email" name="email" type="email" autocomplete="email" required>
+
+                    <label for="member-password">Passwort</label>
+                    <input id="member-password" name="password" type="password" autocomplete="current-password" required>
+
+                    <button class="member-button" type="submit">Einloggen</button>
+                </form>
+
+                <button class="member-button member-button-secondary" id="member-logout-button" type="button" hidden>
+                    Logout
+                </button>
+
+                <p class="member-message" id="member-message" hidden></p>
+            </section>
+
+            <section class="member-card" id="member-private-area" aria-labelledby="member-area-heading" hidden>
+                <h2 id="member-area-heading">Willkommen</h2>
+
+                <div class="member-private-grid">
+                    <div class="member-info-card is-wide">
+                        <span class="member-label">Eingeloggt als</span>
+                        <strong class="member-value" id="member-display-email">-</strong>
+                    </div>
+
+                    <div class="member-info-card is-wide">
+                        <span class="member-label">User-ID</span>
+                        <span class="member-value" id="member-display-user-id">-</span>
+                    </div>
+
+                    <div class="member-info-card">
+                        <h3>Mein Profil</h3>
+                        <span class="member-label">Name / E-Mail</span>
+                        <span class="member-value" id="member-profile-name">Wird geladen …</span>
+                    </div>
+
+                    <div class="member-info-card">
+                        <h3>Mitgliedsstatus</h3>
+                        <span class="member-label">Mitgliedsart</span>
+                        <span class="member-value" id="member-profile-type">Wird geladen …</span>
+                        <span class="member-label">Status</span>
+                        <span class="member-value" id="member-profile-status">Wird geladen …</span>
+                        <span class="member-label">Eintritt</span>
+                        <span class="member-value" id="member-profile-joined">Wird geladen …</span>
+                    </div>
+
+                    <div class="member-info-card">
+                        <h3>Beitragsstatus</h3>
+                        <p class="member-placeholder" id="member-fee-status">
+                            Wird geladen …
+                        </p>
+                        <ul class="member-list" id="member-fee-list" hidden></ul>
+                    </div>
+
+                    <div class="member-info-card">
+                        <h3>N&auml;chste Events</h3>
+                        <p class="member-placeholder" id="member-events-status">
+                            Wird geladen …
+                        </p>
+                        <ul class="member-list" id="member-events-list" hidden></ul>
+                    </div>
+
+                    <div class="member-info-card is-wide">
+                        <h3>Dokumente</h3>
+                        <p class="member-placeholder" id="member-documents-status">Dokumente werden geladen...</p>
+                        <div class="member-content-grid" id="member-documents-list" hidden></div>
+                    </div>
+
+                    <div class="member-info-card is-wide">
+                        <h3>Interne News</h3>
+                        <p class="member-placeholder" id="member-news-status">Interne News werden geladen...</p>
+                        <div class="member-content-grid" id="member-news-list" hidden></div>
+                    </div>
+
+                    <div class="member-info-card is-wide">
+                        <h3>Interne Events</h3>
+                        <p class="member-placeholder" id="member-internal-events-status">Interne Events werden geladen...</p>
+                        <div class="member-content-grid" id="member-internal-events-list" hidden></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div id="footer"></div>
+<script src="/js/extracted/mitgliederbereich.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/mitgliederbereich.js?v=central-profile-archive-20261226"></script>
+<script src="/js/consent-manager.js" defer></script>
+
+</body>
+</html>
+

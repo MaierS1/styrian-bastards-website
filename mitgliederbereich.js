@@ -1,43 +1,12 @@
 (() => {
-    // Preview only: the existing member area hands authentication over to
-    // the established V2 login and own-profile page. No V1 Auth/RPC calls
-    // and no credentials, identifiers or session tokens cross origins.
-    if (location.protocol === 'https:' && location.hostname === 'virtual-bastard-v2-preview.styrian-bastards-website.pages.dev' && location.port === '' && new URLSearchParams(location.search).get('vbpreview') === '1') {
-        document.addEventListener('DOMContentLoaded', () => {
-            const grid = document.querySelector('.member-grid');
-            const hero = document.querySelector('.member-hero');
-            if (grid) grid.remove();
-            if (!hero) return;
-            hero.replaceChildren();
-            const title = document.createElement('h1');
-            title.textContent = 'Mein Profil in V2';
-            const description = document.createElement('p');
-            description.textContent = 'In dieser Staging-Vorschau nutzt du dein bestehendes V2-Konto. Die Homepage zeigt keine persönlichen Daten an und nimmt keine Zugangsdaten entgegen.';
-            const link = document.createElement('a');
-            link.href = 'https://styrian-bastards-manager-v2-mcqv-git-f-3bca9e-maiers1s-projects.vercel.app/mein-profil';
-            link.textContent = 'Zum geschützten V2-Profil';
-            link.className = 'member-button';
-            link.referrerPolicy = 'no-referrer';
-            hero.append(title, description, link);
-        }, { once: true });
+    // The old V1 login is temporarily retained only on the exact production archive
+    // route. No preview may initialize legacy authentication or RPCs.
+    if (location.protocol !== 'https:' || location.port !== '' ||
+        !['styrian-bastards.at', 'www.styrian-bastards.at'].includes(location.hostname) ||
+        !['/mitgliederbereich-archiv', '/mitgliederbereich-archiv.html'].includes(location.pathname)) {
+        const status = document.getElementById('member-status');
+        if (status) status.textContent = 'Bisheriger Zugang nur auf der freigegebenen Produktionshomepage verfügbar.';
         return;
-    }
-
-    // Retain every existing member-area module and add a separate V2 link.
-    // No password, user ID, token or session is sent between origins.
-    if(location.protocol==='https:' && location.port==='' &&
-       ['styrian-bastards.at','www.styrian-bastards.at'].includes(location.hostname) &&
-       !new URLSearchParams(location.search).has('vbpreview')){
-        document.addEventListener('DOMContentLoaded',()=>{
-            const hero=document.querySelector('.member-hero')
-            if(!hero)return
-            const link=document.createElement('a')
-            link.href='https://v2.app.styrian-bastards.at/mein-profil'
-            link.textContent='Mein Profil im Vereinsmanager V2'
-            link.className='member-button'
-            link.referrerPolicy='no-referrer'
-            hero.append(link)
-        },{once:true})
     }
 
     const SUPABASE_URL = 'https://ekaxdyysefmypkainhij.supabase.co';
