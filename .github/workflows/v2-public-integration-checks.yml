@@ -21,7 +21,11 @@ jobs:
           node --check v2-shop-config.js
           node --check v2-public-content-flags.js
       - name: Test Virtual Bastard V2 staging preview
-        run: node --test scripts/virtual-bastard-preview.test.mjs
+        run: node --test scripts/virtual-bastard-preview.test.mjs scripts/vb-source-index.test.mjs
+      - name: Verify build-generated public knowledge source index
+        run: |
+          npm run build
+          node -e 'const i=require("./dist/vb-knowledge-sources.json"); if(i.schema!==1||!i.sources.length)process.exit(1); console.log("Public source index:",i.sources.length)'
       - name: Verify public integration guardrails
         run: |
           node <<'NODE'

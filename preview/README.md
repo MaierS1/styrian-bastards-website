@@ -16,3 +16,6 @@ The explicit "Vereinswissen: Stichwort" mode only calls the fixed Staging public
 
 ### 2.1 / 2.2 branch preview (2026-12-26)
 Cloudflare check run for ed7a832 reports that the branch hostname is truncated to `virtual-bastard-21-22-previe.styrian-bastards-website.pages.dev`. Use that exact alias with `?vbpreview=1`. Unknown immutable Pages preview deployment hosts do not enable the assistant or legacy V1 fallback. Production origins remain separately gated.
+
+### Automatic source awareness
+The existing static `npm run build` generates `dist/vb-knowledge-sources.json` on every deployment from the same-site public sitemap and explicitly indexable static HTML head metadata. New sitemap pages with public robots index markers appear automatically; changed HTML gets a SHA-256 fingerprint. The file contains path, title, public description, optional sitemap lastmod, and fingerprint only. No raw HTML/body, no auth, no secrets, no external crawler, no extra service. Only this public file has CORS. V2 and public chat read it fresh on explicit source questions (`Homepagewissen: Stichwort`), not as a substitute for reviewed knowledge or the existing live public V2 feeds. New/changed/removed sources are shown in the V2 editorial review; no automatic publishing or deletion. Verify the actual Cloudflare build emits the index before release.

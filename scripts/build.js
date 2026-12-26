@@ -1,5 +1,6 @@
 const fs = require('fs')
 const path = require('path')
+const { execFileSync } = require('node:child_process')
 
 const root = path.resolve(__dirname, '..')
 const dist = path.join(root, 'dist')
@@ -32,5 +33,7 @@ for (const entry of fs.readdirSync(root)) {
   if (shouldSkip(entry)) continue
   copyRecursive(path.join(root, entry), path.join(dist, entry))
 }
+
+execFileSync(process.execPath, [path.join(root, 'scripts', 'build-vb-source-index.mjs'), root, path.join(dist, 'vb-knowledge-sources.json')], { stdio: 'inherit' })
 
 console.log(`Built static site into ${dist}`)
