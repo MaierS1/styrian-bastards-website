@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createWebsiteReader, isWebsitePreview, isWebsiteProduction } from '../js/virtual-bastard-v2/transport.mjs'
 import { safePublicLink } from '../js/virtual-bastard-v2/widget.mjs'
 import { answerVirtualBastard } from '../js/virtual-bastard-v2/core.mjs'
+const read = path => readFileSync(new URL("../"+path, import.meta.url), "utf8")
 const stage=new URL('https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/preview/virtual-bastard.html?vbpreview=1')
 const key='sb_publishable_fake_test_key'
 const knowledge=JSON.parse(readFileSync(new URL('../js/virtual-bastard-v2/knowledge/public-legacy.json',import.meta.url)))
@@ -66,16 +67,21 @@ test('safe links and DOM rendering, no credential/session storage',()=>{
   assert.doesNotMatch(src,/innerHTML|localStorage|sessionStorage|document\.cookie|ai-chat/);assert.match(src,/textContent/);assert.match(src,/generation\+\+/);assert.match(src,/#sb-consent-banner/);assert.match(src,/root.hidden=visible/)
 })
 
-test('website member area is a preview-only handoff to existing V2 auth',()=>{
+test('website member area uses the central protected V2 handoff; old archive is production-only',()=>{
   const previewProfile='https://virtual-bastard-v2-preview.styrian-bastards-website.pages.dev/mitgliederbereich.html?vbpreview=1'
   assert.equal(safePublicLink(previewProfile),previewProfile)
   assert.equal(safePublicLink(previewProfile+'&token=x'),null)
-  const src=readFileSync(new URL('../mitgliederbereich.js',import.meta.url),'utf8')
-  const guard=src.slice(0,src.indexOf('const SUPABASE_URL'))
-  assert.match(guard,/virtual-bastard-v2-preview\.styrian-bastards-website\.pages\.dev/)
-  assert.match(guard,/get\('vbpreview'\) === '1'/)
-  assert.match(guard,/https:\/\/styrian-bastards-manager-v2-mcqv-git-f-3bca9e-maiers1s-projects\.vercel\.app\/mein-profil/)
-  assert.match(guard,/grid\.remove\(\)/)
+  const portal=read('mitgliederbereich.html'), central=read('js/central-member-profile.js')
+  assert.match(portal,/central-member-profile\.js/)
+  assert.doesNotMatch(portal,/<form\b|type="password"|src="\/mitgliederbereich\.js/)
+  assert.match(central,/central-profile-v2\.styrian-bastards-website\.pages\.dev/)
+  assert.match(central,/member-portal-refresh\.styrian-bastards-website\.pages\.dev/)
+  assert.match(central,/if \(!isProduction && !isStaging\)/)
+  assert.match(central,/https:\/\/v2\.app\.styrian-bastards\.at\/mein-profil/)
+  assert.doesNotMatch(central,/supabase\.createClient|access_token|localStorage|sessionStorage|innerHTML/)
+  const archive=read('mitgliederbereich.js')
+  const guard=archive.slice(0,archive.indexOf('const SUPABASE_URL'))
+  assert.match(guard,/mitgliederbereich-archiv/)
   assert.match(guard,/return;/)
   assert.doesNotMatch(guard,/supabase\.createClient|access_token|localStorage|sessionStorage|innerHTML/)
 })
@@ -117,10 +123,10 @@ test('production public transport uses exact public hosts, separate backend and 
  for(const url of ['https://styrian-bastards.at/?vbpreview=1','https://styrian-bastards.at.evil.invalid/','http://styrian-bastards.at/','https://styrian-bastards.at:1234/','https://other.pages.dev/'])assert.equal(isWebsiteProduction(new URL(url)),false)
  assert.equal(safePublicLink('https://v2.app.styrian-bastards.at/mein-profil'),'https://v2.app.styrian-bastards.at/mein-profil')
  assert.equal(safePublicLink('https://v2.app.styrian-bastards.at/mein-profil?token=bad'),null)
- const src=readFileSync(new URL('../mitgliederbereich.js',import.meta.url),'utf8')
- const production=src.slice(src.indexOf('// Retain every existing'),src.indexOf('const SUPABASE_URL'))
+ const production=read('js/central-member-profile.js')
  assert.match(production,/v2\.app\.styrian-bastards\.at\/mein-profil/)
- assert.doesNotMatch(production,/grid\.remove|replaceChildren|return;|access_token|localStorage|sessionStorage/)
+ assert.match(production,/archive.hidden = !isProduction/)
+ assert.doesNotMatch(production,/grid\.remove|replaceChildren|access_token|localStorage|sessionStorage/)
 })
 
 test('expanded public questions: exact aliases, clarification, private route only, unchanged unknown questions',async()=>{

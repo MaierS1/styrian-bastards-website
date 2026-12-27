@@ -4,30 +4,33 @@
     <loc>https://www.styrian-bastards.at/</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/faq.html</loc>
+    <loc>https://www.styrian-bastards.at/faq</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/kontakt.html</loc>
+    <loc>https://www.styrian-bastards.at/kontakt</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/impressum.html</loc>
+    <loc>https://www.styrian-bastards.at/impressum</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/datenschutz.html</loc>
+    <loc>https://www.styrian-bastards.at/datenschutz</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/mitglied-werden.html</loc>
+    <loc>https://www.styrian-bastards.at/mitglied-werden</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/sponsoren.html</loc>
+    <loc>https://www.styrian-bastards.at/sponsoren</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/presse.html</loc>
+    <loc>https://www.styrian-bastards.at/presse</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/merch.html</loc>
+    <loc>https://www.styrian-bastards.at/merch</loc>
   </url>
   <url>
-    <loc>https://www.styrian-bastards.at/galerie.html</loc>
+    <loc>https://www.styrian-bastards.at/galerie</loc>
   </url>
+  <url><loc>https://www.styrian-bastards.at/atse-kalender</loc></url>
+  <url><loc>https://www.styrian-bastards.at/abo</loc></url>
+  <url><loc>https://www.styrian-bastards.at/heimspiel-helferplanung</loc></url>
 </urlset>

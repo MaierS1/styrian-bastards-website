@@ -7,11 +7,11 @@
 <title>Galerie | Styrian Bastards</title>
 <meta name="description" content="Galerie der Styrian Bastards mit Bildern und Momenten aus Fanclub, Events und Vereinsleben.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://www.styrian-bastards.at/galerie.html">
+<link rel="canonical" href="https://www.styrian-bastards.at/galerie">
 <meta property="og:title" content="Galerie | Styrian Bastards">
 <meta property="og:description" content="Galerie der Styrian Bastards mit Bildern und Momenten aus Fanclub, Events und Vereinsleben.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://www.styrian-bastards.at/galerie.html">
+<meta property="og:url" content="https://www.styrian-bastards.at/galerie">
 <meta property="og:image" content="https://www.styrian-bastards.at/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Galerie | Styrian Bastards">
@@ -23,7 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="/css/consent-manager.css">
-<link rel="stylesheet" href="/css/extracted/galerie.css">
+<link rel="stylesheet" href="/css/extracted/galerie.css?v=20261227-1">
+<link rel="stylesheet" href="/css/picdrop-galleries-v1.css?v=20261227-1">
 </head>
 
 <body>
@@ -37,6 +38,12 @@
     </div>
 </section>
 
+<section class="stb-picdrop stb-picdrop-gallery" id="picdrop" aria-labelledby="picdrop-gallery-title">
+  <h2 id="picdrop-gallery-title">Picdrop-Fotogalerien</h2>
+  <p class="stb-picdrop-statement" data-picdrop-status role="status">Freigegebene Fotogalerien werden geladen …</p>
+  <div class="stb-picdrop-grid" data-picdrop-list hidden></div>
+  <a class="stb-picdrop-profile" href="https://www.picdrop.com/annakaetzchen" target="_blank" rel="noopener noreferrer">Picdrop-Profil · Anna Kätzchen Fotografie ↗</a>
+</section>
 <section class="gallery-section" id="galerie">
     <div class="gallery-wrap">
 
@@ -58,14 +65,16 @@
 
 <div class="lightbox" id="lightbox">
     <button class="lightbox-close" id="lightboxClose" aria-label="Bild schließen">&times;</button>
-    <img id="lightboxImage" src="" alt="Galerie Bild groß">
+    <img id="lightboxImage" alt="Galerie Bild groß">
 </div>
 
 <div id="footer"></div>
 
-<script src="/js/extracted/galerie.js"></script>
+<script src="/js/extracted/galerie.js?v=20261227-1"></script>
 
 <script src="/js/consent-manager.js" defer></script>
 
+<script src="/v2-shop-config.js"></script>
+<script src="/js/picdrop-galleries-v1.js?v=20261227-1" defer></script>
 </body>
 </html>

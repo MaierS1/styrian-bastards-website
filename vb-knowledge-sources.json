@@ -9,17 +9,31 @@
       "lastmod": null
     },
     {
+      "path": "/abo.html",
+      "title": "Saisonabo 2026/27 | Styrian Bastards",
+      "description": "ATSE Graz Hockey Saisonabo 2026/27 über das Fanclub-Kontingent der Styrian Bastards bestellen.",
+      "fingerprint": "67a887bbfb1ac6217fdad84510c99637d92252531d25547d0de20f9c5322662f",
+      "lastmod": null
+    },
+    {
+      "path": "/atse-kalender.html",
+      "title": "ATSE-Spielkalender | Styrian Bastards",
+      "description": "Alle ATSE Graz Heim- und Auswärtsspiele. Kalender kostenlos abonnieren und Terminänderungen automatisch erhalten.",
+      "fingerprint": "c34a2959b2e31fd3231919e3211b8708e0fa697f838b6654445c6c3af114bd3c",
+      "lastmod": null
+    },
+    {
       "path": "/datenschutz.html",
       "title": "Datenschutzerklärung | Styrian Bastards",
       "description": "Datenschutzerklaerung der Styrian Bastards mit Informationen zu Website, Kontakt, Formularen und externen Diensten.",
-      "fingerprint": "06adea53bdfab3d2a62f58e4a469ee47c7906f297a15b7811314ef7f88658f34",
+      "fingerprint": "6d489b17d5254292195f2dafeb391da0af3a332eab0300a9c895a29a4e2a6311",
       "lastmod": null
     },
     {
       "path": "/faq.html",
       "title": "Häufig gestellte Fragen (FAQ) | Styrian Bastards",
       "description": "Antworten auf haeufige Fragen zu den Styrian Bastards, Mitgliedschaft, Probejahr, Events und Kontakt.",
-      "fingerprint": "ddfc29250332aae61c641d6aafdfe6bb909ea05ebcadafff1878ed7c13dcf486",
+      "fingerprint": "490b88d4fc5efeba9700da03925d15f7790fd481cd11027e7659f95a1f8f6818",
       "lastmod": null,
       "facts": [
         {
@@ -65,49 +79,56 @@
       "path": "/galerie.html",
       "title": "Galerie | Styrian Bastards",
       "description": "Galerie der Styrian Bastards mit Bildern und Momenten aus Fanclub, Events und Vereinsleben.",
-      "fingerprint": "010a360d05d27f3886018d4ea6d2b784351484c18f8186fdf652dbc9af67efc2",
+      "fingerprint": "10801a009d42b9e6e398bb55141ca7f30dfb6f87b2764b56417d3032610dbeff",
+      "lastmod": null
+    },
+    {
+      "path": "/heimspiel-helferplanung.html",
+      "title": "Heimspiel-Helferplanung | Styrian Bastards",
+      "description": "Heimspiel-Helferplanung der Styrian Bastards: Termine und Rückmeldungen über den Vereinsmanager V2.",
+      "fingerprint": "b2885898af353c1d9c74201312d9ffebc179cbce941b55f6554dea0a5ad6aeec",
       "lastmod": null
     },
     {
       "path": "/impressum.html",
       "title": "Impressum | Styrian Bastards",
       "description": "Impressum der Styrian Bastards mit Vereinsangaben, Kontakt, Verantwortlichkeit und rechtlichen Informationen.",
-      "fingerprint": "f31e750dfb84bf6563207362e3b3a6fcc1047decb64eb0af1d36877dfcb7907d",
+      "fingerprint": "14774003cc47eb59dbae626a0ce93ba7c746fecc1269cb69e5a3991fa47cb9a4",
       "lastmod": null
     },
     {
       "path": "/kontakt.html",
       "title": "Kontakt | Styrian Bastards",
       "description": "Kontakt zu den Styrian Bastards fuer Fragen, Mitgliedschaft, Sponsoring, Partnerschaften und Social Media.",
-      "fingerprint": "557ea1361d303a144452287b4cd8037272a621ae72d61cda245096c3bf3847a5",
+      "fingerprint": "57025155cf2468729e063cc54a6be1fa84a5b59207e7a22f23ebb7407782c5bc",
       "lastmod": null
     },
     {
       "path": "/merch.html",
       "title": "Shop & Fanartikel | Styrian Bastards",
       "description": "Shop und Fanartikel der Styrian Bastards mit oeffentlich verfuegbaren Vereinsprodukten und Bestellanfragen.",
-      "fingerprint": "5649ec452e2ea3bc29e6f1c944891ec18bbd4f5d4dace1415d871de652d16621",
+      "fingerprint": "96fb7b96dbdb171a27ca4835ccc2987dc3b4ca0b7063f0862e229507e3130389",
       "lastmod": null
     },
     {
       "path": "/mitglied-werden.html",
       "title": "Mitglied werden | Styrian Bastards",
       "description": "Mitglied bei den Styrian Bastards werden: Informationen zu Mitgliedschaft, Probejahr, Vorteilen und Aufnahme.",
-      "fingerprint": "b79c80b8cad2efed9ac403ba05d21d2e4bd90b5ee3dc58521c8520b5f67a73d1",
+      "fingerprint": "5470403530785d821e51e3402e213a62b05d926eb9af5b508173fdb0b3de7fc0",
       "lastmod": null
     },
     {
       "path": "/presse.html",
       "title": "Presse | Styrian Bastards",
       "description": "Presse, Medienberichte, Podcasts, Interviews und Vereinsnews der Styrian Bastards.",
-      "fingerprint": "3a5dd5b56fe8d63400a58bc09cc2a8aa3298cb12c9ecb80bc582a0b8376900de",
+      "fingerprint": "a3c7c0d45d9b9c95c26f53906099f7b957dc82e88d4c063c1e6be09ea10e0864",
       "lastmod": null
     },
     {
       "path": "/sponsoren.html",
       "title": "Sponsoren | Styrian Bastards",
       "description": "Partner und Sponsoren der Styrian Bastards sowie Informationen zu Sponsoring und Unterstuetzung des Fanclubs.",
-      "fingerprint": "f2699df92cd9dfb1f84b296813e02bc0025dc95a83110fd040b8cf0d6df107cb",
+      "fingerprint": "8bfa36ced607706259a5d136a3430c96c02f3eef49b1c378db05118699468347",
       "lastmod": null
     }
   ]

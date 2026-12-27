@@ -136,7 +136,7 @@ h1 {
     margin: auto;
 }
 
-.section h2 {
+.section h1, .section h2 {
     font-size: 3rem;
     margin-bottom: 25px;
     text-transform: uppercase;
@@ -242,7 +242,7 @@ footer {
     border-left:4px solid #b00018;
 }
 
-.hero-clean h2{
+.hero-clean h1,.hero-clean h2{
     font-size:72px;
     line-height:0.95;
     text-transform:uppercase;
@@ -271,7 +271,7 @@ footer {
         margin:30px auto;
     }
 
-    .hero-clean h2{
+    .hero-clean h1,.hero-clean h2{
         font-size:52px;
     }
 }

@@ -26,10 +26,13 @@ export function collectPublicSourceIndex(root){
   if(!location)continue
   let url
   try{url=new URL(decode(location))}catch{continue}
-  if(!origins.has(url.origin)||url.username||url.password||url.search||url.hash||!isPublicSourcePath(url.pathname)||seen.has(url.pathname))continue
+  // Cloudflare serves flat HTML files at extensionless canonical URLs. Retain the
+  // established .html source IDs internally so reviewed FAQ knowledge is not lost.
+  const sourcePath=url.pathname==='/'?'/':/^\/[a-z0-9-]+$/.test(url.pathname)?url.pathname+'.html':url.pathname
+  if(!origins.has(url.origin)||url.username||url.password||url.search||url.hash||!isPublicSourcePath(sourcePath)||seen.has(sourcePath))continue
   let file
   try{
-   file=realpathSync(join(base,url.pathname==='/'?'index.html':url.pathname.slice(1)))
+   file=realpathSync(join(base,sourcePath==='/'?'index.html':sourcePath.slice(1)))
    if(!file.startsWith(base+sep)||!statSync(file).isFile()||statSync(file).size>500000)continue
   }catch{continue}
   const html=readFileSync(file,'utf8')
@@ -42,9 +45,9 @@ export function collectPublicSourceIndex(root){
   const description=(metas.find(x=>x.name?.toLowerCase()==='description')?.content??'').slice(0,350)
   const lastmod=/<lastmod\s*>(\d{4}-\d{2}-\d{2})(?:T[^<]+)?<\/lastmod>/i.exec(block)?.[1]??null
   const fingerprint=createHash('sha256').update(html).digest('hex')
-  const facts=collectVisibleFaq(html,url.pathname)
+  const facts=collectVisibleFaq(html,sourcePath)
   const factsRevision=facts.length?createHash('sha256').update(JSON.stringify(facts)).digest('hex'):null
-  sources.push({path:url.pathname,title,description,fingerprint,lastmod,...(facts.length?{facts,factsRevision}:{})});seen.add(url.pathname)
+  sources.push({path:sourcePath,title,description,fingerprint,lastmod,...(facts.length?{facts,factsRevision}:{})});seen.add(sourcePath)
  }
  const safe=sanitizeSourceIndex({schema:1,sources})
  return {schema:1,sources:safe.sort((a,b)=>a.path.localeCompare(b.path))}

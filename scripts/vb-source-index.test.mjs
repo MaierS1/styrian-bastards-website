@@ -24,6 +24,17 @@ test('new sitemap source is included without code changes; body, script and priv
   const next=collectPublicSourceIndex(root);assert.equal(next.sources.length,2);assert.notEqual(next.sources.find(x=>x.path==='/faq.html').fingerprint,first.sources[0].fingerprint)
  }finally{rmSync(root,{recursive:true,force:true})}
 })
+test('clean canonical URLs map to stable HTML source identities, including FAQ, with private paths excluded',()=>{
+ const root=mkdtempSync(join(tmpdir(),'vb-clean-'))
+ try{
+  const html='<html><head><title>FAQ</title><meta name="robots" content="index,follow"><meta name="description" content="Öffentliche FAQ"></head><body><main><section class="faq-item"><h2>Wer sind wir?</h2><p>Ein Fanclub.</p></section></main></body></html>'
+  for(const name of ['faq','mitgliederbereich','galerie-admin'])writeFileSync(join(root,name+'.html'),html)
+  writeFileSync(join(root,'sitemap.xml'),'<urlset>'+['/faq','/faq.html','/mitgliederbereich','/galerie-admin'].map(p=>'<url><loc>'+prod+p+'</loc></url>').join('')+'</urlset>')
+  const rows=collectPublicSourceIndex(root).sources
+  assert.deepEqual(rows.map(x=>x.path),['/faq.html'])
+  assert.match(rows[0].facts[0].answer,/Fanclub/)
+ }finally{rmSync(root,{recursive:true,force:true})}
+})
 test('only explicit indexed metadata with safe path, bounded fields and fingerprint',()=>{
  const sources=sanitizeSourceIndex({schema:1,sources:[row(),row('/admin.html'),row('/mitgliedsbereich.html','Konto','x@example.org'),row('/x.html','<script>'),row('/fanreise.html'),row('/private.html'),row('/abc.html','Test','sb_secret_hidden'),row('/abc.html','Version','Beschreibung')]})
  assert.deepEqual(sources.map(x=>x.path),['/fanreise.html','/abc.html'])
