@@ -59,7 +59,7 @@ async function loadGallery() {
         status.hidden = !!grid.childElementCount;
         if (!grid.childElementCount) status.textContent = 'Derzeit sind keine Bilder in der bisherigen Galerie verfügbar.';
     } catch {
-        status.textContent = 'Die bisherige Bildergalerie ist derzeit nicht verfügbar. Öffentlich freigegebene Fotogalerien findest du im Picdrop-Bereich oben.';
+        status.textContent = 'Die bisherige Bildergalerie ist derzeit nicht verfügbar. Den Link zum Fotografie-Profil findest du im Picdrop-Bereich oben.';
     }
 }
 document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
