@@ -72,7 +72,12 @@
             return path;
         }
 
-        if (path.startsWith('v2:')) return '';
+        if (path.startsWith('v2:')) {
+            const object = path.slice(3).replace(/^shop-product-images\//, '');
+            const parts = object.split('/');
+            if (!object || parts.some(part => !part || part === '.' || part === '..')) return '';
+            return `${V2_URL}/storage/v1/object/public/shop-product-images/${parts.map(encodeURIComponent).join('/')}`;
+        }
         return `${SUPABASE_URL}/storage/v1/object/public/public-assets/${encodeURI(path)}`;
     };
 
@@ -260,7 +265,7 @@
 
     const buildDetailUrl = (merchItem) => {
         if (!merchItem.id) return '';
-        return `merch.html?id=${encodeURIComponent(merchItem.id)}&source=${merchItem.source || 'v1'}`;
+        return `/merch?id=${encodeURIComponent(merchItem.id)}&source=${encodeURIComponent(merchItem.source || 'v1')}`;
     };
 
     const renderMerchCard = (rawMerchItem) => {
@@ -305,7 +310,7 @@
         if (badgeWrap) body.appendChild(badgeWrap);
 
         appendTextNode(body, 'div', 'public-merch-category', merchItem.category);
-        appendTextNode(body, 'h3', 'public-merch-title', merchItem.title || 'Fanartikel');
+        appendTextNode(body, 'h2', 'public-merch-title', merchItem.title || 'Fanartikel');
         appendTextNode(body, 'p', 'public-merch-description', merchItem.short_description || merchItem.description);
 
         const price = formatAmount(merchItem.display_price_cents);
@@ -633,6 +638,18 @@
         return wrap;
     };
 
+    const renderMerchOverview = (items) => {
+        detailRoot.replaceChildren();
+        const grid = document.createElement('div');
+        grid.className = 'merch-overview-grid';
+        items.filter(item => item.title && item.id).forEach(item => grid.appendChild(renderMerchCard(item)));
+        if (!grid.children.length) {
+            appendTextNode(detailRoot, 'p', 'merch-detail-status', 'Derzeit sind keine Fanartikel öffentlich verfügbar.');
+            return;
+        }
+        detailRoot.appendChild(grid);
+    };
+
     const renderMerchDetail = (merchItems) => {
         if (!detailRoot) return;
 
@@ -644,9 +661,14 @@
 
         detailRoot.innerHTML = '';
 
-        if (!requestedId || !merchItem) {
+        if (!requestedId) {
+            renderMerchOverview(items);
+            return;
+        }
+
+        if (!merchItem) {
             detailRoot.innerHTML = `
-                <a class="merch-detail-back" href="/index.html#public-dynamic">Zurück zum Shop</a>
+                <a class="merch-detail-back" href="/merch">Zurück zum Shop</a>
                 <p class="merch-detail-status">Dieser Artikel konnte nicht gefunden werden.</p>
             `;
             return;
@@ -659,7 +681,7 @@
 
         const backLink = document.createElement('a');
         backLink.className = 'merch-detail-back';
-        backLink.href = '/index.html#public-dynamic';
+        backLink.href = '/merch';
         backLink.textContent = 'Zurück zum Shop';
         detailRoot.appendChild(backLink);
 
@@ -792,7 +814,7 @@
         if (!Array.isArray(products)) return [];
         if (detailRoot) {
             const params = new URLSearchParams(window.location.search);
-            if (params.get('source') === 'v2') {
+            if (params.get('source') === 'v2' && params.get('id')) {
                 const product = products.find((item) => item.product_id === params.get('id'));
                 if (!product) return [];
                 const detail = await v2Rpc('get_public_shop_product', { p_product_id: product.product_id });
@@ -848,7 +870,7 @@
 
             if (detailRoot) {
                 detailRoot.innerHTML = `
-                    <a class="merch-detail-back" href="/index.html#public-dynamic">Zurück zum Shop</a>
+                    <a class="merch-detail-back" href="/merch">Zurück zum Shop</a>
                     <p class="merch-detail-status">Shop & Fanartikel konnten gerade nicht geladen werden.</p>
                 `;
             }

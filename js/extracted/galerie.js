@@ -1,109 +1,68 @@
-// Extracted from galerie.html inline script 1
+// Only the existing public, tagged Cloudinary listing is queried. Do not list private assets.
 const CLOUD_NAME = "dmixb4gsg";
 const GALLERY_TAG = "stb-galerie";
 
-fetch('navbar.html')
-    .then(response => response.text())
-    .then(data => {
-        document.getElementById('navbar').innerHTML = data;
-    });
-
-fetch('footer.html')
-    .then(response => response.text())
-    .then(data => {
-        document.getElementById('footer').innerHTML = data;
-    });
-
-function buildImageUrl(publicId, width = 900) {
-    return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto,w_${width},c_fill/${publicId}`;
+for (const part of ['navbar','footer']) {
+    fetch('/' + part + '.html').then(response => response.text()).then(html => {
+        document.getElementById(part).innerHTML = html;
+    }).catch(() => {});
 }
 
-function buildFullImageUrl(publicId) {
-    return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto/${publicId}`;
+function encodePublicId(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const parts = value.split('/');
+    if (parts.some(part => !part || part === '.' || part === '..')) return null;
+    return parts.map(encodeURIComponent).join('/');
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.getElementById('lightboxImage').removeAttribute('src');
 }
 
 async function loadGallery() {
     const status = document.getElementById('galleryStatus');
     const grid = document.getElementById('galleryGrid');
-
     try {
-        const listUrl = `https://res.cloudinary.com/${CLOUD_NAME}/image/list/${GALLERY_TAG}.json?v=${Date.now()}`;
-        const response = await fetch(listUrl);
-
-        if(!response.ok) {
-            throw new Error('Cloudinary-Liste konnte nicht geladen werden.');
-        }
-
+        const response = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/image/list/${GALLERY_TAG}.json`, {cache:'no-store',signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw Error('Public photo list unavailable');
         const data = await response.json();
-        const resources = data.resources || [];
-
-        if(resources.length === 0) {
-            status.innerHTML = 'Noch keine Bilder in der Galerie vorhanden.';
-            return;
-        }
-
-        status.style.display = 'none';
-
-        resources
-            .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-            .forEach((item, index) => {
-                const publicId = item.public_id;
-                const title = item.context?.custom?.caption || item.context?.caption || 'Styrian Bastards';
-                const subtitle = item.context?.custom?.alt || 'Galerie';
-
-                const card = document.createElement('div');
-                card.className = 'gallery-item';
-                card.dataset.full = buildFullImageUrl(publicId);
-
-                card.innerHTML = `
-                    <img src="${buildImageUrl(publicId)}" alt="${title}">
-                    <div class="gallery-overlay">
-                        <h3>${title}</h3>
-                        <span>${subtitle}</span>
-                    </div>
-                `;
-
-                grid.appendChild(card);
+        if (!Array.isArray(data.resources)) throw Error('Invalid photo list');
+        grid.replaceChildren();
+        const resources = [...data.resources].sort((a,b) => (b.created_at || '').localeCompare(a.created_at || ''));
+        for (const item of resources) {
+            const publicId = encodePublicId(item.public_id);
+            if (!publicId) continue;
+            const title = String(item.context?.custom?.caption || item.context?.caption || 'Styrian Bastards');
+            const subtitle = String(item.context?.custom?.alt || 'Galerie');
+            const card = document.createElement('button');
+            card.type = 'button'; card.className = 'gallery-item';
+            const image = document.createElement('img');
+            image.src = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto,w_900,c_fill/${publicId}`;
+            image.alt = title; image.loading = 'lazy'; image.decoding = 'async';
+            image.addEventListener('error', () => {
+                card.remove();
+                if (!grid.childElementCount) { status.hidden = false; status.textContent = 'Derzeit sind keine Bilder in der bisherigen Galerie verfügbar.'; }
             });
-
-        activateLightbox();
-
-    } catch(error) {
-        status.innerHTML = `
-            Die Galerie konnte noch nicht geladen werden.<br>
-            Prüfe bitte in Cloudinary, ob <strong>Resource List</strong> erlaubt ist
-            und ob die Bilder den Tag <strong>${GALLERY_TAG}</strong> haben.
-        `;
-        console.error(error);
+            const overlay = document.createElement('div'); overlay.className = 'gallery-overlay';
+            const heading = document.createElement('h3'); heading.textContent = title;
+            const sub = document.createElement('span'); sub.textContent = subtitle;
+            overlay.append(heading,sub); card.append(image,overlay);
+            card.addEventListener('click', () => {
+                document.getElementById('lightboxImage').src = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto/${publicId}`;
+                document.getElementById('lightboxImage').alt = title;
+                document.getElementById('lightbox').classList.add('active');
+                document.getElementById('lightboxClose').focus();
+            });
+            grid.append(card);
+        }
+        status.hidden = !!grid.childElementCount;
+        if (!grid.childElementCount) status.textContent = 'Derzeit sind keine Bilder in der bisherigen Galerie verfügbar.';
+    } catch {
+        status.textContent = 'Die bisherige Bildergalerie ist derzeit nicht verfügbar. Öffentlich freigegebene Fotogalerien findest du im Picdrop-Bereich oben.';
     }
 }
-
-function activateLightbox() {
-    document.querySelectorAll('.gallery-item').forEach(item => {
-        item.addEventListener('click', () => {
-            document.getElementById('lightboxImage').src = item.dataset.full;
-            document.getElementById('lightbox').classList.add('active');
-        });
-    });
-}
-
-document.getElementById('lightboxClose').addEventListener('click', () => {
-    document.getElementById('lightbox').classList.remove('active');
-    document.getElementById('lightboxImage').src = '';
-});
-
-document.getElementById('lightbox').addEventListener('click', event => {
-    if(event.target.id === 'lightbox') {
-        document.getElementById('lightbox').classList.remove('active');
-        document.getElementById('lightboxImage').src = '';
-    }
-});
-
-document.addEventListener('keydown', event => {
-    if(event.key === 'Escape') {
-        document.getElementById('lightbox').classList.remove('active');
-        document.getElementById('lightboxImage').src = '';
-    }
-});
-
-loadGallery();
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', event => { if (event.target.id === 'lightbox') closeLightbox(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeLightbox(); });
+void loadGallery();

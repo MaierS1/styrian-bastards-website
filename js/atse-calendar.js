@@ -19,7 +19,7 @@
     for(const day of ['Mo','Di','Mi','Do','Fr','Sa','So']) grid.append(el('div',day,'calendar-weekday'));
     const offset=(first.getUTCDay()+6)%7;
     for(let i=0;i<offset;i++) grid.append(el('div','','calendar-day empty'));
-    const count=new Date(first.getUTCFullYear(),first.getUTCMonth()+1,0).getUTCDate();
+    const count=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
     for(let day=1;day<=count;day++) {
       const date=month+'-'+String(day).padStart(2,'0');
       const cell=el('div',null,'calendar-day'+(date===today?' is-today':''));

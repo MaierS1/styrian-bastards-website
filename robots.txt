@@ -1,7 +1,11 @@
 User-agent: *
+Disallow: /mitgliederbereich
 Disallow: /mitgliederbereich.html
+Disallow: /galerie-admin
 Disallow: /galerie-admin.html
+Disallow: /navbar
 Disallow: /navbar.html
+Disallow: /footer
 Disallow: /footer.html
 
 Sitemap: https://www.styrian-bastards.at/sitemap.xml
